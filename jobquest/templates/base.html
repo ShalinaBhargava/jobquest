@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}JobQuest{% endblock %}</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/icon-192.png" sizes="192x192" type="image/png">
+<!-- iOS ignores the web manifest entirely; the home-screen icon comes from here. -->
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="theme-color" content="#0f1218">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JobQuest">
+<link rel="stylesheet" href="/static/app.css{{ '?v=%d' % css_version() if css_version is defined }}">
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="/">JobQuest</a>
+  <div class="nav-links">
+    <a href="/" class="{{ 'on' if request.url.path == '/' }}">Today</a>
+    <a href="/board" class="{{ 'on' if request.url.path.startswith('/board') }}">Board</a>
+    <a href="/epic" class="{{ 'on' if request.url.path.startswith('/epic') }}">Epic</a>
+    <a href="/prep" class="{{ 'on' if request.url.path.startswith('/prep') }}">Prep</a>
+    <a href="/radar" class="{{ 'on' if request.url.path.startswith('/radar') }}">Radar</a>
+    <a href="/activity" class="{{ 'on' if request.url.path.startswith('/activity') }}">Activity</a>
+    <a href="/mobile" class="{{ 'on' if request.url.path.startswith('/mobile') }}">Mobile</a>
+    <a href="/reports" class="{{ 'on' if request.url.path.startswith('/reports') }}">Agent
+      {% if nav_alerts %}<span class="badge">{{ nav_alerts }}</span>{% endif %}</a>
+    <a href="/setup" class="{{ 'on' if request.url.path.startswith('/setup') }}">Setup</a>
+  </div>
+</nav>
+
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  // Collapsible sections, used by the board and activity pages.
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-toggle]');
+    if (!t) return;
+    const el = document.getElementById(t.dataset.toggle);
+    if (el) el.hidden = !el.hidden;
+  });
+</script>
+</body>
+</html>

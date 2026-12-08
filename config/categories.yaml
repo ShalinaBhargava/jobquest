@@ -1,0 +1,220 @@
+# How JobQuest classifies your time.
+#
+# Resolution order (first match wins):
+#   1. url_patterns   - substring match against the full URL
+#   2. domains        - host suffix match (so "linkedin.com" matches "www.linkedin.com")
+#   3. apps           - Windows process name, lowercase
+#   4. android        - Android package name
+#   5. Ollama         - unknown domains get classified by the local LLM, then cached
+#                       into the database. You can override any guess in the dashboard.
+
+categories:
+  applications:
+    label: "Applications"
+    productive: true
+    color: "#4f8ff7"
+  practice:
+    label: "DSA / Coding Practice"
+    productive: true
+    color: "#3fbf7f"
+  building:
+    label: "Projects & Portfolio"
+    productive: true
+    color: "#8b7cf6"
+  learning:
+    label: "Learning & Theory"
+    productive: true
+    color: "#22b8cf"
+  interviews:
+    label: "Interviews & Calls"
+    productive: true
+    color: "#f5a524"
+  networking:
+    label: "Networking & Outreach"
+    productive: true
+    color: "#e06ec1"
+  research:
+    label: "Company Research"
+    productive: true
+    color: "#7aa5d2"
+  admin:
+    label: "Admin (resume, email)"
+    productive: true
+    color: "#9aa4b2"
+  distraction:
+    label: "Distraction"
+    productive: false
+    color: "#ef4d64"
+  neutral:
+    label: "Uncategorised"
+    productive: false
+    color: "#5b6472"
+
+# Checked before plain domains, so a single site can split across categories.
+url_patterns:
+  "linkedin.com/jobs": applications
+  "linkedin.com/my-items": applications
+  "linkedin.com/messaging": networking
+  "linkedin.com/feed": networking
+  "linkedin.com/in/": networking
+  "github.com/settings": admin
+  "docs.google.com/document": admin
+  "youtube.com/shorts": distraction
+  "youtube.com/watch": learning
+
+domains:
+  # --- applications ---
+  naukri.com: applications
+  indeed.com: applications
+  instahyre.com: applications
+  wellfound.com: applications
+  angel.co: applications
+  hirist.tech: applications
+  cutshort.io: applications
+  monster.com: applications
+  shine.com: applications
+  foundit.in: applications
+  ziprecruiter.com: applications
+  lever.co: applications
+  greenhouse.io: applications
+  myworkdayjobs.com: applications
+  ashbyhq.com: applications
+  smartrecruiters.com: applications
+
+  # --- practice ---
+  leetcode.com: practice
+  hackerrank.com: practice
+  codeforces.com: practice
+  codechef.com: practice
+  geeksforgeeks.org: practice
+  interviewbit.com: practice
+  neetcode.io: practice
+  exercism.org: practice
+  algoexpert.io: practice
+  pramp.com: practice
+  hellointerview.com: practice
+  bigocheatsheet.com: practice
+
+  # --- building ---
+  github.com: building
+  gitlab.com: building
+  vercel.com: building
+  netlify.com: building
+  railway.app: building
+  render.com: building
+  codesandbox.io: building
+  stackblitz.com: building
+
+  # --- learning ---
+  stackoverflow.com: learning
+  udemy.com: learning
+  coursera.org: learning
+  educative.io: learning
+  freecodecamp.org: learning
+  developer.mozilla.org: learning
+  docs.python.org: learning
+  realpython.com: learning
+  medium.com: learning
+  dev.to: learning
+  roadmap.sh: learning
+  refactoring.guru: learning
+  system-design-primer.com: learning
+  bytebytego.com: learning
+
+  # --- interviews ---
+  meet.google.com: interviews
+  zoom.us: interviews
+  teams.microsoft.com: interviews
+  whereby.com: interviews
+  calendly.com: interviews
+
+  # --- networking ---
+  linkedin.com: networking
+  x.com: networking
+  twitter.com: networking
+
+  # --- research ---
+  glassdoor.com: research
+  glassdoor.co.in: research
+  ambitionbox.com: research
+  levels.fyi: research
+  teamblind.com: research
+  crunchbase.com: research
+  builtin.com: research
+
+  # --- admin ---
+  mail.google.com: admin
+  gmail.com: admin
+  calendar.google.com: admin
+  drive.google.com: admin
+  notion.so: admin
+  overleaf.com: admin
+  resume.io: admin
+  novoresume.com: admin
+  canva.com: admin
+
+  # --- distraction ---
+  reddit.com: distraction
+  instagram.com: distraction
+  facebook.com: distraction
+  netflix.com: distraction
+  hotstar.com: distraction
+  primevideo.com: distraction
+  twitch.tv: distraction
+  9gag.com: distraction
+  pinterest.com: distraction
+  quora.com: distraction
+  espncricinfo.com: distraction
+  cricbuzz.com: distraction
+
+apps:
+  code.exe: building
+  cursor.exe: building
+  idea64.exe: building
+  pycharm64.exe: building
+  webstorm64.exe: building
+  studio64.exe: building
+  devenv.exe: building
+  windowsterminal.exe: building
+  powershell.exe: building
+  cmd.exe: building
+  docker desktop.exe: building
+  postman.exe: building
+  zoom.exe: interviews
+  ms-teams.exe: interviews
+  webexmta.exe: interviews
+  outlook.exe: admin
+  winword.exe: admin
+  excel.exe: admin
+  acrord32.exe: admin
+  notepad.exe: admin
+  obsidian.exe: learning
+  spotify.exe: neutral
+  steam.exe: distraction
+  discord.exe: distraction
+  whatsapp.exe: neutral          # often left open in the background; not counted either way
+  vlc.exe: distraction
+  explorer.exe: neutral
+  # Browsers deliberately absent: their time is attributed by URL instead.
+
+android:
+  com.linkedin.android: networking
+  com.naukri.jobsforme: applications
+  naukriapp.appmodules.login: applications   # the Naukri app's actual package on Android
+  com.indeed.android.jobsearch: applications
+  com.google.android.gm: admin
+  com.google.android.calendar: admin
+  com.google.android.apps.meetings: interviews
+  us.zoom.videomeetings: interviews
+  com.microsoft.teams: interviews
+  com.android.chrome: neutral
+  com.google.android.youtube: learning
+  com.instagram.android: distraction
+  com.whatsapp: neutral
+  com.reddit.frontpage: distraction
+  com.netflix.mediaclient: distraction
+  in.startv.hotstar: distraction
+  com.twitter.android: networking
+  com.quora.android: distraction
+  com.spotify.music: neutral
+  com.jobquest.cats: neutral        # the companion app itself

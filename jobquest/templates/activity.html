@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Activity · JobQuest{% endblock %}
+
+{% block content %}
+
+<div class="spread mb">
+  <div>
+    <h1 style="margin:0">Activity</h1>
+    <div class="small muted">{{ start }} → {{ end }}{% if phone_hours %} · {{ '%.1f'|format(phone_hours) }}h from phone{% endif %}</div>
+    <div class="small muted" style="margin-top:.2rem"
+         title="Passive = a window held focus with no keyboard or mouse for longer than the idle threshold: reading, reviewing, watching a run finish.">
+      <strong style="color:var(--text)">{{ '%.1f'|format(engagement.active_hours) }}h</strong> active
+      · <strong style="color:var(--text)">{{ '%.1f'|format(engagement.passive_hours) }}h</strong> passive
+      ({{ engagement.passive_pct }}%)
+      {% if engagement.credit < 1 %}
+        — counted as {{ '%.1f'|format(engagement.passive_counted_hours) }}h at {{ (engagement.credit * 100)|round(0)|int }}% credit
+      {% endif %}
+    </div>
+  </div>
+  <div class="row">
+    {% for d in [1, 7, 14, 30] %}
+      <a class="pill" href="/activity?days={{ d }}" style="{{ 'color:var(--text)' if days == d }}">{{ d }}d</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if unknown %}
+<div class="card mb">
+  <h2>New sites the agent hasn't classified</h2>
+  <p class="small muted">These appeared in your activity but match no rule yet. The local model
+  classifies them on its next run, or you can decide now — your choice is permanent and
+  is applied retroactively to past activity.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Site</th><th>Seen as</th><th style="width:14rem">Classify as</th></tr></thead>
+    <tbody>
+    {% for u in unknown %}
+      <tr>
+        <td class="mono">{{ u.domain }}</td>
+        <td class="small muted">{{ (u.titles|first)[:70] if u.titles else '—' }}</td>
+        <td>
+          <form method="post" action="/activity/classify" class="row">
+            <input type="hidden" name="subject" value="{{ u.domain }}">
+            <select name="category" style="width:auto;flex:1">
+              {% for k, v in categories.items() %}<option value="{{ k }}">{{ v.label }}</option>{% endfor %}
+            </select>
+            <button class="tiny">set</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+
+<div class="grid g2 mb">
+  <div class="card">
+    <h2>Sites</h2>
+    <div class="scroll" style="max-height:26rem; overflow-y:auto">
+      <table>
+        <thead><tr><th>Domain</th><th>Category</th><th style="text-align:right">Visits</th><th style="text-align:right">Time</th></tr></thead>
+        <tbody>
+        {% for s in sites %}
+          <tr>
+            <td class="mono small">{{ s.domain }}</td>
+            <td><span class="chip" style="background: {{ colors().get(s.category,'#5b6472') }}22; color: {{ colors().get(s.category,'#5b6472') }}">
+              {{ category_labels().get(s.category, s.category) }}</span></td>
+            <td class="mono muted small" style="text-align:right">{{ s.visits }}</td>
+            <td class="mono small" style="text-align:right">{{ '%.1f'|format(s.hours) }}h</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted small">No browsing recorded in this range.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:.6rem">Visits with 0.0h come from browser history, which
+      records that you opened a page but not how long it held focus. Install the extension for real durations.</p>
+  </div>
+
+  <div class="card">
+    <h2>Applications</h2>
+    <div class="scroll" style="max-height:26rem; overflow-y:auto">
+      <table>
+        <thead><tr><th>App</th><th>Category</th><th style="text-align:right">Time</th></tr></thead>
+        <tbody>
+        {% for a in apps %}
+          <tr>
+            <td class="mono small">{{ a.key }}</td>
+            <td>
+              <span class="chip" style="background: {{ colors().get(a.category,'#5b6472') }}22; color: {{ colors().get(a.category,'#5b6472') }}">
+                {{ category_labels().get(a.category, a.category) }}</span>
+              {% if a.category_share < 90 and a.categories|length > 1 %}
+                <span class="pill" title="{% for c in a.categories %}{{ category_labels().get(c.category, c.category) }} {{ '%.1f'|format(c.hours) }}h{{ ', ' if not loop.last }}{% endfor %}">+{{ a.categories|length - 1 }} more</span>
+              {% endif %}
+            </td>
+            <td class="mono small" style="text-align:right">{{ '%.1f'|format(a.hours) }}h</td>
+          </tr>
+          {% if a.category_share < 90 and a.categories|length > 1 %}
+            <tr>
+              <td colspan="3" style="padding-top:0;border-bottom:1px solid var(--line)">
+                <div class="row small muted" style="gap:.35rem">
+                  {% for c in a.categories %}
+                    <span class="chip" style="background: {{ colors().get(c.category,'#5b6472') }}18; color: {{ colors().get(c.category,'#5b6472') }}">
+                      {{ category_labels().get(c.category, c.category) }} {{ '%.1f'|format(c.hours) }}h</span>
+                  {% endfor %}
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        {% else %}
+          <tr><td colspan="3" class="muted small">Nothing tracked yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Category totals</h2>
+    {% set mx = ([0.1] + by_category.values()|list)|max %}
+    {% for name, secs in by_category.items()|sort(attribute='1', reverse=True) %}
+      {{ m.catbar(category_labels().get(name, name), secs / 3600, mx / 3600, colors().get(name, '#5b6472')) }}
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>Login / logout log</h2>
+    <div class="scroll" style="max-height:22rem; overflow-y:auto">
+      <table>
+        <tbody>
+        {% for s in sessions %}
+          <tr>
+            <td class="mono small">{{ s.at.replace('T', ' ') }}</td>
+            <td class="small">
+              {% set tone = {'logon':'var(--good)','unlock':'var(--good)','logoff':'var(--bad)','lock':'var(--warn)'}.get(s.kind,'var(--muted)') %}
+              <span style="color: {{ tone }}">{{ s.kind.replace('_',' ') }}</span>
+            </td>
+            <td class="small muted" style="text-align:right">{{ s.device }}</td>
+          </tr>
+        {% else %}
+          <tr><td class="muted small">No session events yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:.6rem">
+      <code class="k">logon</code>/<code class="k">logoff</code> come from the Windows event log;
+      <code class="k">lock</code>/<code class="k">unlock</code> are detected live by the watcher.</p>
+  </div>
+</div>
+
+{% endblock %}

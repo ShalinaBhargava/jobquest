@@ -1,0 +1,30 @@
+{
+ "epics": [
+  {
+   "id": 1,
+   "key": "EPIC-1",
+   "title": "sample title",
+   "description": "sample description",
+   "status": "active",
+   "target_date": "2026-12-04",
+   "created_at": "2026-09-05T04:01:21",
+   "stories_total": 7,
+   "stories_done": 6,
+   "pct": 85.7,
+   "days_left": 81
+  }
+ ],
+ "focus": {
+  "id": 1,
+  "key": "EPIC-1",
+  "title": "sample title",
+  "description": "sample description",
+  "status": "active",
+  "target_date": "2026-12-04",
+  "created_at": "2026-09-05T04:01:21",
+  "stories_total": 7,
+  "stories_done": 6,
+  "pct": 85.7,
+  "days_left": 81
+ }
+}

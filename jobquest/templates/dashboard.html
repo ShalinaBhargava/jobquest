@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Today · JobQuest{% endblock %}
+
+{% block content %}
+
+{% if epic %}
+<div class="card mb">
+  <div class="spread">
+    <div>
+      <div class="small muted mono">{{ epic.key }} · EPIC</div>
+      <h1 style="margin:.2rem 0"><a href="/epic" style="color:inherit">{{ epic.title }}</a></h1>
+      <div class="small muted">
+        {{ epic.stories_done }}/{{ epic.stories_total }} stories done
+        {% if epic.days_left is not none %}
+          · <strong style="color: {{ 'var(--bad)' if epic.days_left < 14 else 'var(--text)' }}">
+            {{ epic.days_left }} days</strong> to target ({{ epic.target_date }})
+        {% endif %}
+        {% if streak %} · {{ streak }}-day streak{% endif %}
+      </div>
+    </div>
+    {{ m.ring(epic.pct, 'epic progress', 84) }}
+  </div>
+</div>
+{% endif %}
+
+<div class="grid g4 mb">
+  <div class="card stat">
+    <div class="l">Today</div>
+    <div class="n">{{ '%.1f'|format(day.logged_hours) }}<span class="small muted">h</span></div>
+    <div class="sub">of {{ day.daily_target }}h target · {{ day.pct|round(0)|int }}%</div>
+    <div class="bar {{ 'good' if day.pct >= 100 else ('warn' if day.pct >= 50 else 'bad') }}" style="margin-top:.4rem">
+      <i style="width: {{ [day.pct, 100]|min }}%"></i></div>
+  </div>
+
+  <div class="card stat">
+    <div class="l">This week</div>
+    <div class="n">{{ '%.1f'|format(week.logged_hours) }}<span class="small muted">h</span></div>
+    <div class="sub">of {{ week.target_hours }}h · {{ week.hours_pct|round(0)|int }}% of goal</div>
+    <div class="bar {{ 'good' if week.hours_pct >= 100 else ('warn' if week.hours_pct >= 50 else 'bad') }}" style="margin-top:.4rem">
+      <i style="width: {{ [week.hours_pct, 100]|min }}%"></i></div>
+  </div>
+
+  <div class="card stat">
+    <div class="l">Pace</div>
+    <div class="n" style="color: {{ 'var(--good)' if week.on_pace else 'var(--bad)' }}">
+      {{ '+' if week.pace_delta >= 0 }}{{ '%.1f'|format(week.pace_delta) }}<span class="small muted">h</span></div>
+    <div class="sub">{{ week.expected_hours }}h expected by now<br>({{ week.elapsed_pct|round(0)|int }}% of week elapsed)</div>
+  </div>
+
+  <div class="card stat">
+    <div class="l">Stories</div>
+    <div class="n">{{ week.stories_done }}<span class="small muted">/{{ week.stories_total }}</span></div>
+    <div class="sub">
+      {% if week.overdue %}<span style="color:var(--bad)">{{ week.overdue|length }} overdue</span>
+      {% elif week.at_risk %}<span style="color:var(--warn)">{{ week.at_risk|length }} due soon</span>
+      {% else %}nothing overdue{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if interviews %}
+<div class="card mb">
+  <div class="spread mb">
+    <h2 style="margin:0">Interviews coming up</h2>
+    <a class="small" href="/epic">epic view →</a>
+  </div>
+  <div class="grid g3">
+    {% for i in interviews[:6] %}
+      <div class="card tight {{ 'risk' if i.days_away is not none and i.days_away <= 2 }}"
+           style="border-color: {{ 'var(--warn)' if i.days_away is not none and i.days_away <= 2 else 'var(--line)' }}">
+        <div class="spread">
+          <strong class="small">{{ i.company }}</strong>
+          <span class="chip" style="background:#f5a52422;color:var(--warn)">
+            {{ 'today' if i.days_away == 0 else ('tomorrow' if i.days_away == 1 else (i.days_away|string) ~ 'd') }}</span>
+        </div>
+        <div class="small muted">{{ i.when_label }}{% if i.role %} · {{ i.role }}{% endif %}</div>
+        {% if i.location and i.location.startswith('http') %}
+          <div class="small" style="margin-top:.25rem"><a href="{{ i.location }}" target="_blank">join link</a></div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if alerts %}
+<div class="card mb">
+  <h2>Needs your attention</h2>
+  {% for a in alerts %}
+    <div class="alert {{ a.level }}">
+      <div class="spread">
+        <span class="small">{{ a.message }}</span>
+        <form method="post" action="/alerts/{{ a.id }}/resolve" class="inline">
+          <button class="tiny ghost">dismiss</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid g2 mb">
+  <div class="card">
+    <h2>Hours this week</h2>
+    {% set maxh = ([1] + week.daily.values()|map(attribute='total')|list)|max %}
+    <div class="week">
+      {% for d, v in week.daily.items() %}
+        {% set is_today = (d == today) %}
+        <div class="col {{ 'today' if is_today }}">
+          <div class="stack" title="{{ d }}: {{ v.productive }}h productive of {{ v.total }}h tracked">
+            <div class="rest" style="height: {{ ((v.total - v.productive) / maxh * 100)|round(1) }}%"></div>
+            <div class="prod" style="height: {{ (v.productive / maxh * 100)|round(1) }}%"></div>
+          </div>
+          <div class="lbl">{{ d[8:10] }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="small muted row" style="margin-top:.6rem">
+      <span><i style="display:inline-block;width:9px;height:9px;background:var(--good);border-radius:2px"></i> counts toward goal</span>
+      <span><i style="display:inline-block;width:9px;height:9px;background:#39424f;border-radius:2px"></i> other</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Where the week went</h2>
+    {% set mx = ([0.1] + week.by_category.values()|map(attribute='hours')|list)|max %}
+    {% for name, v in week.by_category.items() %}
+      {% if v.hours > 0.01 %}
+        {{ m.catbar(category_labels().get(name, name), v.hours, mx, colors().get(name, '#5b6472')) }}
+      {% endif %}
+    {% endfor %}
+    {% if not week.by_category %}<p class="muted small">No activity recorded yet. The watcher starts collecting as soon as the server is running.</p>{% endif %}
+    {% if week.distraction_hours %}
+      <p class="small muted" style="margin-top:.7rem">
+        {{ '%.1f'|format(week.distraction_hours) }}h did not count toward the goal.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid g2 mb">
+  <div class="card">
+    <div class="spread mb"><h2 style="margin:0">This week's stories</h2><a class="small" href="/board">open board →</a></div>
+    {% for s in week.stories %}
+      <div style="margin-bottom:.7rem">
+        <div class="spread">
+          <span class="small">
+            <span class="mono muted">{{ s.key }}</span> {{ s.title }}
+            {% if s.status == 'done' %}<span class="chip" style="background:#3fbf7f22;color:var(--good)">done</span>
+            {% elif s.status == 'in_progress' %}<span class="chip" style="background:#4f8ff722;color:var(--accent)">in progress</span>
+            {% elif s.status == 'blocked' %}<span class="chip" style="background:#ef4d6422;color:var(--bad)">blocked</span>{% endif %}
+          </span>
+          <span class="small mono muted">{{ '%.1f'|format(s.logged_hours) }}/{{ '%.1f'|format(s.target_hours) }}h</span>
+        </div>
+        <div class="bar {{ 'good' if s.pct >= 100 else ('warn' if s.pct >= 50 else 'bad') }}" style="margin-top:.25rem">
+          <i style="width: {{ [s.pct, 100]|min }}%"></i></div>
+      </div>
+    {% else %}
+      <p class="muted small">No stories yet for this week. <a href="/board">Add your weekly goals →</a></p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="spread mb">
+      <h2 style="margin:0">Agent notes</h2>
+      <form method="post" action="/agent/run" class="inline">
+        <input type="hidden" name="kind" value="standup">
+        <button class="tiny">regenerate</button>
+      </form>
+    </div>
+    {% if report %}
+      <div class="small muted mb">
+        {{ report.kind }} · {{ report.created_at[:16].replace('T',' ') }} ·
+        written by {{ 'Claude' if report.engine == 'claude' else 'rules engine' }}
+      </div>
+      <div class="md">{{ report.body_md | md | safe }}</div>
+    {% else %}
+      <p class="muted small">No report yet. The agent writes one every morning at
+        {{ '09:00' }}, or press regenerate.</p>
+    {% endif %}
+    {% if not llm.ok %}
+      <p class="small muted" style="margin-top:.7rem">
+        Claude CLI: {{ llm.detail }} — reports fall back to the rules engine.
+        <a href="/setup">Fix this →</a></p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Today's top sites</h2>
+    {% if day.top_domains %}
+    <div class="scroll"><table>
+      <tbody>
+      {% for d in day.top_domains %}
+        <tr>
+          <td>{{ d.key }}</td>
+          <td><span class="chip" style="background: {{ colors().get(d.category,'#5b6472') }}22; color: {{ colors().get(d.category,'#5b6472') }}">
+            {{ category_labels().get(d.category, d.category) }}</span></td>
+          <td class="mono muted" style="text-align:right">{{ '%.1f'|format(d.hours) }}h</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted small">Nothing yet today.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Session</h2>
+    <table>
+      <tbody>
+        <tr><td class="muted">First login</td>
+            <td class="mono" style="text-align:right">{{ day.first_login[11:16] if day.first_login else '—' }}</td></tr>
+        <tr><td class="muted">Last activity</td>
+            <td class="mono" style="text-align:right">{{ day.last_logout[11:16] if day.last_logout else '—' }}</td></tr>
+        <tr><td class="muted">Tracked today</td>
+            <td class="mono" style="text-align:right">{{ '%.1f'|format(day.total_tracked_hours) }}h</td></tr>
+        <tr><td class="muted">Off-goal today</td>
+            <td class="mono" style="text-align:right">{{ '%.1f'|format(day.distraction_hours) }}h</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted" style="margin-top:.7rem"><a href="/activity">Full activity log →</a></p>
+  </div>
+</div>
+
+{% endblock %}

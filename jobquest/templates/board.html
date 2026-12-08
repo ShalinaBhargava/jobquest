@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Board · JobQuest{% endblock %}
+
+{% block content %}
+
+<div class="spread mb">
+  <div>
+    <h1 style="margin:0">Sprint {{ week_start }}</h1>
+    <div class="small muted">Each week is a sprint. Each story is a weekly goal with an hour target.</div>
+  </div>
+  <div class="row">
+    <a class="pill" href="/board?week={{ prev_week }}">← prev</a>
+    <a class="pill" href="/board">this week</a>
+    <a class="pill" href="/board?week={{ next_week }}">next →</a>
+  </div>
+</div>
+
+<details class="card mb">
+  <summary><strong>+ Add a story to this sprint</strong></summary>
+  <form method="post" action="/board/story" class="mt">
+    <input type="hidden" name="week_start" value="{{ week_start }}">
+    <div class="grid g3">
+      <div class="field" style="grid-column: 1 / -1">
+        <label>Title</label>
+        <input name="title" required placeholder="e.g. Apply to 12 relevant roles">
+      </div>
+      <div class="field">
+        <label>Epic</label>
+        <select name="epic_id">
+          <option value="">— none —</option>
+          {% for e in epics %}
+            <option value="{{ e.id }}" {{ 'selected' if focus_epic and e.id == focus_epic.id }}>{{ e.key }} · {{ e.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Category (links tracked time to this story)</label>
+        <select name="category">
+          <option value="">— none —</option>
+          {% for k, v in categories.items() if v.productive %}
+            <option value="{{ k }}">{{ v.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Target hours</label>
+        <input type="number" name="target_hours" step="0.5" min="0" value="4">
+      </div>
+      <div class="field">
+        <label>Due date</label>
+        <input type="date" name="due_date">
+      </div>
+      <div class="field">
+        <label>Priority (1 = highest)</label>
+        <input type="number" name="priority" min="1" max="5" value="3">
+      </div>
+      <div class="field" style="grid-column: 1 / -1">
+        <label>Notes</label>
+        <textarea name="description" placeholder="What does done look like?"></textarea>
+      </div>
+    </div>
+    <button class="primary">Add story</button>
+  </form>
+</details>
+
+<div class="row mb">
+  <form method="post" action="/board/rollover" class="inline">
+    <input type="hidden" name="week_start" value="{{ week_start }}">
+    <button class="tiny">carry over last week's unfinished stories</button>
+  </form>
+</div>
+
+<div class="cols">
+  {% for status, label in [('todo','To do'), ('in_progress','In progress'), ('blocked','Blocked'), ('done','Done')] %}
+  <div>
+    <div class="col-head">
+      <span>{{ label }}</span>
+      <span class="pill">{{ columns[status]|length }}</span>
+    </div>
+    {% for s in columns[status] %}
+      {{ m.storycard(s, week_start, epics, categories) }}
+    {% else %}
+      <div class="card tight small muted">empty</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

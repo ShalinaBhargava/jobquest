@@ -1,0 +1,205 @@
+{% macro ring(pct, label='', size=90) %}
+{% set c = 163.36 %}
+{% set p = [pct|float, 100]|min %}
+{% set tone = 'good' if pct >= 90 else ('warn' if pct >= 55 else 'bad') %}
+<svg class="ring" width="{{ size }}" height="{{ size }}" viewBox="0 0 64 64" role="img"
+     aria-label="{{ label }} {{ pct }} percent">
+  <circle class="track" cx="32" cy="32" r="26"/>
+  <circle class="val {{ tone }}" cx="32" cy="32" r="26"
+          stroke-dasharray="{{ (c * p / 100)|round(1) }} {{ c }}"/>
+  <text x="32" y="34">{{ pct|round(0)|int }}</text>
+  <text class="unit" x="32" y="45">%</text>
+</svg>
+{% endmacro %}
+
+{% macro catbar(name, hours, max_hours, color) %}
+<div class="catbar">
+  <div class="track">
+    <div class="fill" style="width: {{ ((hours / max_hours * 100) if max_hours else 0)|round(1) }}%; background: {{ color }};"></div>
+    <span class="name">{{ name }}</span>
+  </div>
+  <span class="small mono muted">{{ '%.1f'|format(hours) }}h</span>
+</div>
+{% endmacro %}
+
+{% macro storycard(s, week_start, epics=[], categories={}, show_actions=True) %}
+<div class="story {{ 'overdue' if s.overdue else ('risk' if s.at_risk else '') }}">
+  <div class="spread">
+    <span class="small mono muted">{{ s.key }}</span>
+    {% if s.overdue %}<span class="chip" style="background:#ef4d6422;color:#ef4d64">overdue</span>
+    {% elif s.at_risk %}<span class="chip" style="background:#f5a52422;color:#f5a524">{{ s.days_left }}d left</span>
+    {% elif s.days_left is not none %}<span class="pill">{{ s.days_left }}d</span>{% endif %}
+  </div>
+  <h3>{{ s.title }}</h3>
+  {% if s.description %}<div class="small muted">{{ s.description }}</div>{% endif %}
+
+  <div class="spread small mono" style="margin-top:.5rem">
+    <span>{{ '%.1f'|format(s.logged_hours) }}h / {{ '%.1f'|format(s.target_hours) }}h</span>
+    <span class="muted">{{ s.pct|round(0)|int }}%</span>
+  </div>
+  <div class="bar {{ 'good' if s.pct >= 100 else ('warn' if s.pct >= 50 else 'bad') }}">
+    <i style="width: {{ [s.pct, 100]|min }}%"></i>
+  </div>
+
+  <div class="meta">
+    {% if s.category %}
+      <span class="chip" style="background: {{ colors().get(s.category, '#5b6472') }}22; color: {{ colors().get(s.category, '#5b6472') }}">
+        {{ category_labels().get(s.category, s.category) }}</span>
+    {% endif %}
+    {% if s.epic_key %}<span class="pill" title="{{ s.epic_title }}">{{ s.epic_key }}</span>{% endif %}
+    {% if s.picked_up_at %}<span class="pill" title="Auto-selected by the agent">picked up</span>{% endif %}
+  </div>
+
+  {% if show_actions %}
+    {% if s.tasks %}
+    <div style="margin-top:.5rem">
+      {% for t in s.tasks %}
+      <form method="post" action="/board/task/{{ t.id }}/toggle" class="inline">
+        <input type="hidden" name="week_start" value="{{ week_start }}">
+        <button class="ghost tiny" style="border:0;padding:.1rem 0;display:block;text-align:left;width:100%">
+          <span class="mono">{{ '[x]' if t.status == 'done' else '[ ]' }}</span>
+          <span class="small {{ 'muted' if t.status == 'done' else '' }}">{{ t.title }}</span>
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/board/story/{{ s.id }}/status" class="row small" style="margin-top:.45rem">
+      <input type="hidden" name="week_start" value="{{ week_start }}">
+      <select name="status" style="width:auto;flex:1">
+        {% for st in ['todo','in_progress','blocked','done'] %}
+        <option value="{{ st }}" {{ 'selected' if s.status == st }}>{{ st.replace('_',' ') }}</option>
+        {% endfor %}
+      </select>
+      <button class="tiny">move</button>
+    </form>
+
+    <!-- ---------- every field, editable ---------- -->
+    <details style="margin-top:.4rem">
+      <summary>edit story</summary>
+      <form method="post" action="/board/story/{{ s.id }}/edit" style="margin-top:.5rem">
+        <input type="hidden" name="week_start" value="{{ week_start }}">
+        <div class="field">
+          <label>Title</label>
+          <input name="title" value="{{ s.title }}" required>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea name="description" placeholder="What does done look like?">{{ s.description or '' }}</textarea>
+        </div>
+        <div class="row">
+          <div style="flex:1;min-width:7rem">
+            <label>Status</label>
+            <select name="status">
+              {% for st in ['todo','in_progress','blocked','done'] %}
+                <option value="{{ st }}" {{ 'selected' if s.status == st }}>{{ st.replace('_',' ') }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="flex:1;min-width:7rem">
+            <label>Priority (1 = highest)</label>
+            <input type="number" name="priority" min="1" max="5" value="{{ s.priority }}">
+          </div>
+        </div>
+        <div class="row" style="margin-top:.4rem">
+          <div style="flex:1;min-width:7rem">
+            <label>Epic</label>
+            <select name="epic_id">
+              <option value="">— none —</option>
+              {% for e in epics %}
+                <option value="{{ e.id }}" {{ 'selected' if s.epic_id == e.id }}>{{ e.key }} · {{ e.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="flex:1;min-width:7rem">
+            <label>Category</label>
+            <select name="category">
+              <option value="">— none —</option>
+              {% for k, v in categories.items() if v.productive %}
+                <option value="{{ k }}" {{ 'selected' if s.category == k }}>{{ v.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:.4rem">
+          <div style="flex:1;min-width:7rem">
+            <label>Target hours</label>
+            <input type="number" name="target_hours" step="0.5" min="0" value="{{ s.target_hours }}">
+          </div>
+          <div style="flex:1;min-width:7rem">
+            <label>Due date <span class="muted">— clear to remove</span></label>
+            <input type="date" name="due_date" value="{{ s.due_date or '' }}">
+          </div>
+        </div>
+        <div class="field" style="margin-top:.4rem">
+          <label>Sprint week <span class="muted">— moves the story to that week's board</span></label>
+          <input type="date" name="move_to_week" value="{{ s.week_start or week_start }}">
+        </div>
+        <button class="tiny primary">save changes</button>
+      </form>
+    </details>
+
+    <!-- ---------- subtasks ---------- -->
+    <details style="margin-top:.3rem">
+      <summary>subtasks ({{ (s.tasks or [])|length }})</summary>
+      {% for t in s.tasks or [] %}
+        <div class="row small" style="margin-top:.35rem">
+          <form method="post" action="/board/task/{{ t.id }}/edit" class="row small" style="flex:1;gap:.35rem">
+            <input type="hidden" name="week_start" value="{{ week_start }}">
+            <input type="text" name="title" value="{{ t.title }}" required style="flex:1;width:auto">
+            <button class="tiny">save</button>
+          </form>
+          <form method="post" action="/board/task/{{ t.id }}/delete" class="inline"
+                onsubmit="return confirm('Delete this subtask?')">
+            <input type="hidden" name="week_start" value="{{ week_start }}">
+            <button class="tiny ghost" style="color:var(--bad)">×</button>
+          </form>
+        </div>
+      {% endfor %}
+      <form method="post" action="/board/task" class="row small" style="margin-top:.45rem">
+        <input type="hidden" name="week_start" value="{{ week_start }}">
+        <input type="hidden" name="story_id" value="{{ s.id }}">
+        <input type="text" name="title" placeholder="add subtask" required style="flex:1;width:auto">
+        <button class="tiny">+</button>
+      </form>
+    </details>
+
+    <!-- ---------- time log ---------- -->
+    <details style="margin-top:.3rem">
+      <summary>time log</summary>
+      <form method="post" action="/board/story/{{ s.id }}/log" class="row small" style="margin-top:.4rem">
+        <input type="hidden" name="week_start" value="{{ week_start }}">
+        <input type="number" name="minutes" min="1" step="5" placeholder="min" style="width:5.5rem" required>
+        <input type="text" name="note" placeholder="note" style="width:auto;flex:1">
+        <button class="tiny">log</button>
+      </form>
+      {% for w in s.worklogs or [] %}
+        <div class="row small" style="margin-top:.35rem">
+          <form method="post" action="/board/worklog/{{ w.id }}/edit" class="row small" style="flex:1;gap:.35rem">
+            <input type="hidden" name="week_start" value="{{ week_start }}">
+            <span class="mono muted" style="font-size:.68rem">{{ w.when }}</span>
+            <input type="number" name="minutes" min="0" step="5" value="{{ w.minutes }}" style="width:4.5rem">
+            <input type="text" name="note" value="{{ w.note or '' }}" placeholder="note" style="width:auto;flex:1">
+            <button class="tiny">save</button>
+          </form>
+          <form method="post" action="/board/worklog/{{ w.id }}/delete" class="inline"
+                onsubmit="return confirm('Delete this {{ w.minutes }} min entry?')">
+            <input type="hidden" name="week_start" value="{{ week_start }}">
+            <button class="tiny ghost" style="color:var(--bad)">×</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="small muted" style="margin-top:.35rem">No manual entries yet. Tracked time still
+          counts toward this story through its category.</p>
+      {% endfor %}
+    </details>
+
+    <form method="post" action="/board/story/{{ s.id }}/delete" style="margin-top:.45rem"
+          onsubmit="return confirm('Delete {{ s.key }}?')">
+      <input type="hidden" name="week_start" value="{{ week_start }}">
+      <button class="tiny ghost" style="color:var(--bad)">delete story</button>
+    </form>
+  {% endif %}
+</div>
+{% endmacro %}

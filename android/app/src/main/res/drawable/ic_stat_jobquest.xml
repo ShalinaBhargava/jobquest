@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: the laptop JobQuest mark (progress ring + check) as a white alpha mask.
+     Android tints small icons itself, so only the shape matters here. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- ring, with the same gap as the laptop icon (arc from -90deg, ~250deg long) -->
+    <path
+        android:pathData="M32,12 A20,20 0 1 1 12.98,38.18"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M24,32.5 L30,38.5 L41,27"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

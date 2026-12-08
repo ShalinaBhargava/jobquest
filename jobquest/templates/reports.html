@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Agent · JobQuest{% endblock %}
+
+{% block content %}
+
+<div class="spread mb">
+  <div>
+    <h1 style="margin:0">Agent</h1>
+    <div class="small muted">
+      Numbers are computed deterministically; the prose is written by
+      {{ 'Claude · ' ~ llm.model if llm.ok else 'the rules engine (Claude CLI unavailable)' }}.
+      {% if last_cycle %} Last run {{ last_cycle.replace('T',' ')[:16] }}.{% endif %}
+    </div>
+  </div>
+  <div class="row">
+    {% for k in ['standup', 'evening', 'weekly'] %}
+    <form method="post" action="/agent/run" class="inline">
+      <input type="hidden" name="kind" value="{{ k }}">
+      <button class="tiny">run {{ k }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid g2 mb">
+  <div class="card">
+    <h2>Open alerts</h2>
+    {% for a in alerts %}
+      <div class="alert {{ a.level }}">
+        <div class="spread">
+          <div>
+            <span class="small">{{ a.message }}</span>
+            <div class="small muted mono">{{ a.code }} · {{ a.created_at[:16].replace('T',' ') }}</div>
+          </div>
+          <form method="post" action="/alerts/{{ a.id }}/resolve" class="inline">
+            <button class="tiny ghost">dismiss</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p class="muted small">Nothing flagged. Deadlines, pace and stale stories are all clear.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>Schedule</h2>
+    <table>
+      <thead><tr><th>Job</th><th style="text-align:right">Next run</th></tr></thead>
+      <tbody>
+      {% for j in jobs %}
+        <tr><td class="mono small">{{ j.id }}</td>
+          <td class="mono small muted" style="text-align:right">{{ j.next_run or 'on demand' }}</td></tr>
+      {% else %}
+        <tr><td class="muted small">Scheduler not running.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <h3 style="margin-top:1rem">Writer</h3>
+    <table>
+      <tbody>
+        <tr><td class="muted">Status</td><td style="text-align:right">
+          <span style="color: {{ 'var(--good)' if llm.ok else 'var(--warn)' }}">{{ llm.detail }}</span></td></tr>
+        <tr><td class="muted">Model</td><td class="mono small" style="text-align:right">{{ llm.model }}</td></tr>
+        <tr><td class="muted">Backend</td><td class="mono small" style="text-align:right">{{ llm.backend }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2>Report history</h2>
+{% for r in reports %}
+  <div class="card mb">
+    <div class="spread mb">
+      <strong>{{ r.kind }} · {{ r.period_start }}{{ ' → ' ~ r.period_end if r.period_end != r.period_start }}</strong>
+      <span class="pill">{{ 'claude' if r.engine == 'claude' else 'rules' }} · {{ r.created_at[11:16] }}</span>
+    </div>
+    <div class="md">{{ r.body_md | md | safe }}</div>
+  </div>
+{% else %}
+  <p class="muted small">No reports yet. Press “run standup” above.</p>
+{% endfor %}
+
+{% endblock %}

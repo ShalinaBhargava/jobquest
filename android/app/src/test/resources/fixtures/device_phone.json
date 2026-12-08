@@ -1,0 +1,58 @@
+{
+ "device": "phone",
+ "start": "2026-09-08",
+ "end": "2026-09-14",
+ "hours": {
+  "total": 0.0,
+  "productive": 0.0,
+  "productive_pct": 0.0
+ },
+ "engagement": {
+  "active_hours": 0.0,
+  "passive_hours": 0.0,
+  "passive_counted_hours": 0.0,
+  "credit": 1.0,
+  "passive_pct": 0.0
+ },
+ "categories": [],
+ "apps": [],
+ "daily": [
+  {
+   "date": "2026-09-08",
+   "productive": 0.0,
+   "total": 0.0
+  },
+  {
+   "date": "2026-09-09",
+   "productive": 0.0,
+   "total": 0.0
+  },
+  {
+   "date": "2026-09-10",
+   "productive": 0.0,
+   "total": 0.0
+  },
+  {
+   "date": "2026-09-11",
+   "productive": 0.0,
+   "total": 0.0
+  },
+  {
+   "date": "2026-09-12",
+   "productive": 0.0,
+   "total": 0.0
+  },
+  {
+   "date": "2026-09-13",
+   "productive": 0.0,
+   "total": 0.0
+  },
+  {
+   "date": "2026-09-14",
+   "productive": 0.0,
+   "total": 0.0
+  }
+ ],
+ "last_seen": null,
+ "has_data": false
+}

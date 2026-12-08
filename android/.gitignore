@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# Release signing secrets; the keystore itself lives outside the project.
+keystore.properties
+*.jks
+.idea/
+*.iml
+captures/

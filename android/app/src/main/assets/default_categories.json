@@ -1,0 +1,99 @@
+{
+ "categories": {
+  "applications": {
+   "label": "Applications",
+   "productive": true,
+   "color": "#4f8ff7"
+  },
+  "practice": {
+   "label": "DSA / Coding Practice",
+   "productive": true,
+   "color": "#3fbf7f"
+  },
+  "building": {
+   "label": "Projects & Portfolio",
+   "productive": true,
+   "color": "#8b7cf6"
+  },
+  "learning": {
+   "label": "Learning & Theory",
+   "productive": true,
+   "color": "#22b8cf"
+  },
+  "interviews": {
+   "label": "Interviews & Calls",
+   "productive": true,
+   "color": "#f5a524"
+  },
+  "networking": {
+   "label": "Networking & Outreach",
+   "productive": true,
+   "color": "#e06ec1"
+  },
+  "research": {
+   "label": "Company Research",
+   "productive": true,
+   "color": "#7aa5d2"
+  },
+  "admin": {
+   "label": "Admin (resume, email)",
+   "productive": true,
+   "color": "#9aa4b2"
+  },
+  "distraction": {
+   "label": "Distraction",
+   "productive": false,
+   "color": "#ef4d64"
+  },
+  "neutral": {
+   "label": "Uncategorised",
+   "productive": false,
+   "color": "#5b6472"
+  }
+ },
+ "productive": [
+  "admin",
+  "applications",
+  "building",
+  "interviews",
+  "learning",
+  "networking",
+  "practice",
+  "research"
+ ],
+ "colors": {
+  "applications": "#4f8ff7",
+  "practice": "#3fbf7f",
+  "building": "#8b7cf6",
+  "learning": "#22b8cf",
+  "interviews": "#f5a524",
+  "networking": "#e06ec1",
+  "research": "#7aa5d2",
+  "admin": "#9aa4b2",
+  "distraction": "#ef4d64",
+  "neutral": "#5b6472"
+ },
+ "android": {
+  "com.linkedin.android": "networking",
+  "com.naukri.jobsforme": "applications",
+  "com.indeed.android.jobsearch": "applications",
+  "com.google.android.gm": "admin",
+  "com.google.android.calendar": "admin",
+  "com.google.android.apps.meetings": "interviews",
+  "us.zoom.videomeetings": "interviews",
+  "com.microsoft.teams": "interviews",
+  "com.android.chrome": "neutral",
+  "com.google.android.youtube": "learning",
+  "com.instagram.android": "distraction",
+  "com.whatsapp": "distraction",
+  "com.reddit.frontpage": "distraction",
+  "com.netflix.mediaclient": "distraction",
+  "in.startv.hotstar": "distraction",
+  "com.twitter.android": "networking",
+  "com.quora.android": "distraction",
+  "com.spotify.music": "neutral",
+  "com.jobquest.cats": "neutral",
+  "naukriapp.appmodules.login": "applications"
+ },
+ "overrides": {}
+}

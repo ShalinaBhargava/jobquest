@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  JobQuest runs on the laptop over plain http on the home Wi-Fi. Its address comes from
+  DHCP and changes, so a per-domain rule cannot name it; cleartext is allowed app-wide.
+  The laptop's https listener is bound to one IP and needs a user-installed CA, so it is
+  not used here.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

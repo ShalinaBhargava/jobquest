@@ -1,0 +1,102 @@
+# Job radar: where to look for openings, and how loudly to shout when one matches.
+#
+# tier:   top      - the companies you most want; a match raises a louder alert
+#         product  - product companies worth a normal alert
+#         other    - everything else (LinkedIn alert mails default to this)
+# ats:    greenhouse  token  -> boards-api.greenhouse.io/v1/boards/<token>/jobs
+#         lever       token  -> api.lever.co/v0/postings/<token>
+#         ashby       token  -> api.ashbyhq.com/posting-api/job-board/<token>
+#         workday     host + tenant + site -> <host>/wday/cxs/<tenant>/<site>/jobs (POST)
+#         amazon      (no token) -> amazon.jobs/en/search.json
+#         manual      no public feed found; matched only through LinkedIn alert mails
+#
+# Every feed listed as verified was fetched successfully on 2026-10-19. A manual entry
+# is a placeholder, not a guess: fill in a real feed when you find one.
+
+queries:
+  # Search terms for feeds that take a query (Workday, Amazon). Greenhouse/Lever/Ashby
+  # return the whole board and are filtered by title scoring instead.
+  - AI Engineer
+  - Generative AI
+  - LLM
+  - Machine Learning Engineer
+
+companies:
+  - company: DoorDash
+    tier: top
+    ats: greenhouse
+    token: doordashusa          # verified
+  - company: Mastercard
+    tier: top
+    ats: workday
+    host: https://mastercard.wd1.myworkdayjobs.com
+    tenant: mastercard
+    site: CorporateCareers      # verified
+  - company: Amazon
+    tier: top
+    ats: amazon                 # verified
+  - company: American Express
+    tier: top
+    ats: manual                 # Workday tenant aexp.wd1 exists but the site name returned 422; needs the real one
+  - company: Ford
+    tier: top
+    ats: manual                 # Workday tenant ford.wd5 exists but the site name returned 422; needs the real one
+  - company: Siemens
+    tier: top
+    ats: manual                 # jobs.siemens.com is a Phenom portal with no plain JSON feed
+  - company: Google
+    tier: top
+    ats: manual                 # careers.google.com renders server-side; no stable JSON feed
+  - company: Meta
+    tier: top
+    ats: manual                 # metacareers.com needs a GraphQL session; no public feed
+  # Product companies with India-based AI/engineering openings. Boards verified live 2026-12-01;
+  # added because each held a strong match for an India-based AI engineer when probed.
+  - company: Rubrik
+    tier: product
+    ats: greenhouse
+    token: rubrik          # verified
+  - company: GitLab
+    tier: product
+    ats: greenhouse
+    token: gitlab          # verified
+  - company: Databricks
+    tier: product
+    ats: greenhouse
+    token: databricks          # verified
+  - company: MongoDB
+    tier: product
+    ats: greenhouse
+    token: mongodb          # verified
+  - company: Turing
+    tier: product
+    ats: greenhouse
+    token: turing          # verified
+  - company: Zscaler
+    tier: product
+    ats: greenhouse
+    token: zscaler          # verified
+  - company: Toast
+    tier: product
+    ats: greenhouse
+    token: toast          # verified
+  - company: InMobi
+    tier: product
+    ats: greenhouse
+    token: inmobi          # verified
+  - company: PubMatic
+    tier: product
+    ats: greenhouse
+    token: pubmatic          # verified
+  - company: Sarvam AI
+    tier: product
+    ats: ashby
+    token: sarvam          # verified
+  - company: Mindtickle
+    tier: product
+    ats: lever
+    token: mindtickle          # verified
+  - company: Together AI
+    tier: product
+    ats: greenhouse
+    token: togetherai          # verified

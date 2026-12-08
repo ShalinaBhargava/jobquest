@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Mobile · JobQuest{% endblock %}
+
+{% block content %}
+
+<div class="spread mb">
+  <div>
+    <h1 style="margin:0">Mobile</h1>
+    <div class="small muted">
+      What your phone contributed, {{ d.start }} → {{ d.end }}.
+      {% if d.last_seen %}Last row {{ d.last_seen[:16].replace('T', ' ') }}.{% endif %}
+    </div>
+  </div>
+  <div class="row">
+    {% for n in [1, 7, 14, 30] %}
+      <a class="pill" href="/mobile?days={{ n }}" style="{{ 'color:var(--text)' if days == n }}">{{ n }}d</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if not d.has_data %}
+  <div class="card mb">
+    <h2>No phone data yet</h2>
+    <p class="small muted">Opening this dashboard on your phone does not track it. A web page
+      can only see itself — Android app usage comes from <code class="k">UsageStatsManager</code>,
+      which only a native app holding Usage Access can read. That is why Digital Wellbeing can
+      show you these numbers but cannot hand them to anything else.</p>
+    <p class="small">Anything that can POST to the endpoint below will fill this page in:</p>
+    <pre>POST {{ lan }}/api/ingest/android
+Content-Type: application/json
+
+{"events": [
+  {"package": "com.linkedin.android", "start": "2026-09-08T10:15:00", "duration": 620}
+]}</pre>
+    <p class="small muted">Accepts <code class="k">duration</code> in seconds or an explicit
+      <code class="k">end</code>, and timestamps as ISO strings or epoch seconds/millis. A raw
+      ActivityWatch export can be uploaded whole on the <a href="/setup">Setup</a> page.
+      Rows land as <code class="k">device=phone</code> and are classified by the same
+      <code class="k">categories.yaml</code> rules as everything else — map Android package
+      names there to decide what counts as productive.</p>
+  </div>
+{% else %}
+  <div class="grid g4 mb">
+    <div class="card stat">
+      <div class="l">Phone hours</div>
+      <div class="n">{{ d.hours.total }}<span class="small muted">h</span></div>
+      <div class="sub">{{ d.hours.productive }}h productive</div>
+    </div>
+    <div class="card stat">
+      <div class="l">Productive share</div>
+      <div class="n">{{ d.hours.productive_pct|round(0)|int }}<span class="small muted">%</span></div>
+      <div class="sub">of tracked phone time</div>
+    </div>
+    <div class="card stat">
+      <div class="l">Laptop hours</div>
+      <div class="n">{{ other.hours.total }}<span class="small muted">h</span></div>
+      <div class="sub">{{ other.hours.productive }}h productive</div>
+    </div>
+    <div class="card stat">
+      <div class="l">Phone share</div>
+      {% set both = d.hours.total + other.hours.total %}
+      <div class="n">{{ ((d.hours.total / both * 100) if both else 0)|round(0)|int }}<span class="small muted">%</span></div>
+      <div class="sub">of all tracked time</div>
+    </div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card">
+      <h2>Apps</h2>
+      <div class="scroll" style="max-height:24rem; overflow-y:auto">
+        <table>
+          <thead><tr><th>Package</th><th>Category</th><th style="text-align:right">Time</th></tr></thead>
+          <tbody>
+            {% for a in d.apps %}
+              <tr>
+                <td class="mono small">{{ a.key }}</td>
+                <td><span class="chip" style="background: {{ colors().get(a.category,'#5b6472') }}22; color: {{ colors().get(a.category,'#5b6472') }}">
+                  {{ category_labels().get(a.category, a.category) }}</span></td>
+                <td class="mono small" style="text-align:right">{{ '%.1f'|format(a.hours) }}h</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="muted small">Nothing in this range.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Categories</h2>
+      {% set mx = ([0.1] + d.categories|map(attribute='hours')|list)|max %}
+      {% for c in d.categories %}
+        {{ m.catbar(c.label, c.hours, mx, colors().get(c.category, '#5b6472')) }}
+      {% else %}
+        <p class="muted small">Nothing classified yet.</p>
+      {% endfor %}
+      <p class="small muted" style="margin-top:.6rem">Phone time counts toward the same goal as
+        laptop time — a category marked <code class="k">productive</code> in
+        <code class="k">categories.yaml</code> counts wherever it came from.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Day by day</h2>
+    {% set mx = ([0.1] + d.daily|map(attribute='total')|list)|max %}
+    <div class="week" style="grid-template-columns: repeat({{ d.daily|length }}, 1fr)">
+      {% for day in d.daily %}
+        <div class="col">
+          <div class="stack" title="{{ day.date }}: {{ day.productive }}h productive of {{ day.total }}h">
+            <div class="rest" style="height: {{ ((day.total - day.productive) / mx * 100)|round(1) }}%"></div>
+            <div class="prod" style="height: {{ (day.productive / mx * 100)|round(1) }}%"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="week" style="grid-template-columns: repeat({{ d.daily|length }}, 1fr)">
+      {% for day in d.daily %}<div class="lbl">{{ day.date[5:] }}</div>{% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="card mt">
+  <h2>Phone focus sessions</h2>
+  {% if focus.sessions %}
+    <div class="small muted mb">{{ focus.totals.completed }} of {{ focus.totals.count }} finished ·
+      {{ focus.totals.focused_hours }}h focused in the last {{ days }} day{{ '' if days == 1 else 's' }}.
+      Blocked apps are the times a non-job app was opened mid-session.</div>
+    <table>
+      <thead><tr><th>Started</th><th>Result</th><th style="text-align:right">Focused / planned</th>
+        <th style="text-align:right">Blocked</th><th style="text-align:right">Yarn</th></tr></thead>
+      <tbody>
+        {% for s in focus.sessions[:15] %}
+          <tr>
+            <td class="mono small">{{ s.started_at[:16].replace('T', ' ') }}</td>
+            <td>{% if s.completed %}<span class="chip" style="background:#3fbf7f22; color:#3fbf7f">finished</span>
+                {% else %}<span class="chip" style="background:#8b96a822; color:#8b96a8">gave up</span>{% endif %}</td>
+            <td class="mono small" style="text-align:right">{{ s.focused_minutes|round(0)|int }} / {{ s.planned_minutes|round(0)|int }} min</td>
+            <td class="mono small" style="text-align:right">{{ s.blocked_attempts }}</td>
+            <td class="mono small" style="text-align:right">{{ s.yarn }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="small muted">None synced in this range. Sessions run on the phone app and arrive
+      here once it can reach this laptop.</p>
+  {% endif %}
+</div>
+
+<div class="card mt">
+  <h2>For the companion app</h2>
+  <p class="small muted">The Android app reads the mirror image of this page from the same
+    server, so neither side owns a second copy of the truth.</p>
+  <table>
+    <tbody>
+      <tr><td class="mono small">GET /api/device/laptop?days=7</td>
+        <td class="small muted">what this laptop did — the app's <strong>Laptop tab</strong></td></tr>
+      <tr><td class="mono small">GET /api/device/phone?days=7</td>
+        <td class="small muted">the same shape, for the phone's own view</td></tr>
+      <tr><td class="mono small">GET /api/board</td>
+        <td class="small muted">the current sprint, stories and subtasks</td></tr>
+      <tr><td class="mono small">GET /api/devices</td>
+        <td class="small muted">what the server knows about, and where to post</td></tr>
+      <tr><td class="mono small">POST /api/ingest/android</td>
+        <td class="small muted">where the app sends phone usage</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:.6rem">Everything is on the LAN with no
+    authentication, exactly like the rest of the dashboard — see the note on the
+    <a href="/setup">Setup</a> page about who else can reach it.</p>
+</div>
+
+{% endblock %}

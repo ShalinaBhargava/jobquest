@@ -1,0 +1,21 @@
+# Credentials — never commit these.
+config/secrets.json
+
+# Local data and runtime (root only: the Android app has a source folder named data/)
+/data/
+.venv/
+__pycache__/
+*.pyc
+*.log
+
+.pytest_cache/
+.claude/settings.local.json
+android/**/build/
+android/.gradle/
+android/local.properties
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+demo_data/

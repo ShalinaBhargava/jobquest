@@ -1,0 +1,269 @@
+{
+ "date": "2026-09-14",
+ "logged_hours": 1.77,
+ "total_tracked_hours": 2.36,
+ "distraction_hours": 0.59,
+ "daily_target": 2.0,
+ "pct": 88.5,
+ "first_login": "2026-01-01T09:00:00",
+ "last_logout": "2026-01-01T09:00:00",
+ "by_category": {
+  "building": 1.46,
+  "neutral": 0.58,
+  "practice": 0.15,
+  "admin": 0.06,
+  "networking": 0.04,
+  "research": 0.03,
+  "learning": 0.02,
+  "distraction": 0.01,
+  "applications": 0.01
+ },
+ "top_domains": [
+  {
+   "key": "item0.example",
+   "category": "building",
+   "hours": 0.22,
+   "events": 68,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 0.22
+    }
+   ]
+  },
+  {
+   "key": "item1.example",
+   "category": "practice",
+   "hours": 0.11,
+   "events": 38,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "practice",
+     "hours": 0.11
+    }
+   ]
+  },
+  {
+   "key": "item2.example",
+   "category": "admin",
+   "hours": 0.06,
+   "events": 21,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "admin",
+     "hours": 0.06
+    }
+   ]
+  },
+  {
+   "key": "item3.example",
+   "category": "networking",
+   "hours": 0.05,
+   "events": 18,
+   "category_share": 88.8,
+   "categories": [
+    {
+     "category": "networking",
+     "hours": 0.04
+    },
+    {
+     "category": "applications",
+     "hours": 0.01
+    }
+   ]
+  },
+  {
+   "key": "item4.example",
+   "category": "research",
+   "hours": 0.03,
+   "events": 12,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "research",
+     "hours": 0.03
+    }
+   ]
+  },
+  {
+   "key": "item5.example",
+   "category": "neutral",
+   "hours": 0.03,
+   "events": 7,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.03
+    }
+   ]
+  },
+  {
+   "key": "item6.example",
+   "category": "practice",
+   "hours": 0.02,
+   "events": 10,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "practice",
+     "hours": 0.02
+    }
+   ]
+  },
+  {
+   "key": "item7.example",
+   "category": "learning",
+   "hours": 0.02,
+   "events": 7,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "learning",
+     "hours": 0.02
+    }
+   ]
+  }
+ ],
+ "top_apps": [
+  {
+   "key": "item0.example",
+   "category": "building",
+   "hours": 1.08,
+   "events": 180,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 1.08
+    }
+   ]
+  },
+  {
+   "key": "item1.example",
+   "category": "building",
+   "hours": 0.59,
+   "events": 198,
+   "category_share": 40.4,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 0.24
+    },
+    {
+     "category": "practice",
+     "hours": 0.15
+    },
+    {
+     "category": "admin",
+     "hours": 0.06
+    },
+    {
+     "category": "networking",
+     "hours": 0.04
+    },
+    {
+     "category": "research",
+     "hours": 0.03
+    },
+    {
+     "category": "neutral",
+     "hours": 0.03
+    },
+    {
+     "category": "learning",
+     "hours": 0.02
+    },
+    {
+     "category": "distraction",
+     "hours": 0.01
+    },
+    {
+     "category": "applications",
+     "hours": 0.01
+    }
+   ]
+  },
+  {
+   "key": "item2.example",
+   "category": "neutral",
+   "hours": 0.5,
+   "events": 1,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.5
+    }
+   ]
+  },
+  {
+   "key": "item3.example",
+   "category": "building",
+   "hours": 0.07,
+   "events": 16,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 0.07
+    }
+   ]
+  },
+  {
+   "key": "item4.example",
+   "category": "building",
+   "hours": 0.06,
+   "events": 14,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 0.06
+    }
+   ]
+  },
+  {
+   "key": "item5.example",
+   "category": "neutral",
+   "hours": 0.02,
+   "events": 12,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.02
+    }
+   ]
+  },
+  {
+   "key": "item6.example",
+   "category": "neutral",
+   "hours": 0.02,
+   "events": 4,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.02
+    }
+   ]
+  },
+  {
+   "key": "item7.example",
+   "category": "neutral",
+   "hours": 0.01,
+   "events": 2,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.01
+    }
+   ]
+  }
+ ]
+}

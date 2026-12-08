@@ -1,0 +1,412 @@
+{
+ "device": "laptop",
+ "start": "2026-09-08",
+ "end": "2026-09-14",
+ "hours": {
+  "total": 41.94,
+  "productive": 23.71,
+  "productive_pct": 56.5
+ },
+ "engagement": {
+  "active_hours": 33.3,
+  "passive_hours": 8.64,
+  "passive_counted_hours": 8.64,
+  "credit": 1.0,
+  "passive_pct": 20.6
+ },
+ "categories": [
+  {
+   "category": "building",
+   "label": "Projects & Portfolio",
+   "hours": 16.45,
+   "productive": true
+  },
+  {
+   "category": "distraction",
+   "label": "Distraction",
+   "hours": 14.13,
+   "productive": false
+  },
+  {
+   "category": "neutral",
+   "label": "Uncategorised",
+   "hours": 4.1,
+   "productive": false
+  },
+  {
+   "category": "research",
+   "label": "Company Research",
+   "hours": 2.42,
+   "productive": true
+  },
+  {
+   "category": "practice",
+   "label": "DSA / Coding Practice",
+   "hours": 2.41,
+   "productive": true
+  },
+  {
+   "category": "admin",
+   "label": "Admin (resume, email)",
+   "hours": 1.18,
+   "productive": true
+  },
+  {
+   "category": "networking",
+   "label": "Networking & Outreach",
+   "hours": 0.52,
+   "productive": true
+  },
+  {
+   "category": "applications",
+   "label": "Applications",
+   "hours": 0.49,
+   "productive": true
+  },
+  {
+   "category": "learning",
+   "label": "Learning & Theory",
+   "hours": 0.23,
+   "productive": true
+  },
+  {
+   "category": "interviews",
+   "label": "Interviews & Calls",
+   "hours": 0.0,
+   "productive": true
+  }
+ ],
+ "apps": [
+  {
+   "key": "item0.example",
+   "category": "distraction",
+   "hours": 24.47,
+   "events": 5306,
+   "category_share": 57.8,
+   "categories": [
+    {
+     "category": "distraction",
+     "hours": 14.13
+    },
+    {
+     "category": "building",
+     "hours": 2.58
+    },
+    {
+     "category": "research",
+     "hours": 2.42
+    },
+    {
+     "category": "practice",
+     "hours": 2.41
+    },
+    {
+     "category": "admin",
+     "hours": 0.97
+    },
+    {
+     "category": "neutral",
+     "hours": 0.7
+    },
+    {
+     "category": "networking",
+     "hours": 0.52
+    },
+    {
+     "category": "applications",
+     "hours": 0.49
+    },
+    {
+     "category": "learning",
+     "hours": 0.23
+    }
+   ]
+  },
+  {
+   "key": "item1.example",
+   "category": "building",
+   "hours": 9.17,
+   "events": 1710,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 9.17
+    }
+   ]
+  },
+  {
+   "key": "item2.example",
+   "category": "building",
+   "hours": 4.63,
+   "events": 474,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 4.63
+    }
+   ]
+  },
+  {
+   "key": "item3.example",
+   "category": "neutral",
+   "hours": 2.12,
+   "events": 10,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 2.12
+    }
+   ]
+  },
+  {
+   "key": "item4.example",
+   "category": "neutral",
+   "hours": 0.51,
+   "events": 212,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.51
+    }
+   ]
+  },
+  {
+   "key": "item5.example",
+   "category": "neutral",
+   "hours": 0.21,
+   "events": 34,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.21
+    }
+   ]
+  },
+  {
+   "key": "item6.example",
+   "category": "neutral",
+   "hours": 0.2,
+   "events": 19,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.2
+    }
+   ]
+  },
+  {
+   "key": "item7.example",
+   "category": "neutral",
+   "hours": 0.11,
+   "events": 3,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.11
+    }
+   ]
+  },
+  {
+   "key": "item8.example",
+   "category": "admin",
+   "hours": 0.09,
+   "events": 10,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "admin",
+     "hours": 0.09
+    }
+   ]
+  },
+  {
+   "key": "item9.example",
+   "category": "building",
+   "hours": 0.07,
+   "events": 16,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "building",
+     "hours": 0.07
+    }
+   ]
+  },
+  {
+   "key": "item10.example",
+   "category": "admin",
+   "hours": 0.06,
+   "events": 7,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "admin",
+     "hours": 0.06
+    }
+   ]
+  },
+  {
+   "key": "item11.example",
+   "category": "neutral",
+   "hours": 0.06,
+   "events": 23,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.06
+    }
+   ]
+  },
+  {
+   "key": "item12.example",
+   "category": "neutral",
+   "hours": 0.06,
+   "events": 17,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.06
+    }
+   ]
+  },
+  {
+   "key": "item13.example",
+   "category": "admin",
+   "hours": 0.05,
+   "events": 7,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "admin",
+     "hours": 0.05
+    }
+   ]
+  },
+  {
+   "key": "item14.example",
+   "category": "neutral",
+   "hours": 0.03,
+   "events": 9,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.03
+    }
+   ]
+  },
+  {
+   "key": "item15.example",
+   "category": "neutral",
+   "hours": 0.02,
+   "events": 6,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.02
+    }
+   ]
+  },
+  {
+   "key": "item16.example",
+   "category": "neutral",
+   "hours": 0.02,
+   "events": 6,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.02
+    }
+   ]
+  },
+  {
+   "key": "item17.example",
+   "category": "neutral",
+   "hours": 0.02,
+   "events": 4,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.02
+    }
+   ]
+  },
+  {
+   "key": "item18.example",
+   "category": "neutral",
+   "hours": 0.01,
+   "events": 2,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.01
+    }
+   ]
+  },
+  {
+   "key": "item19.example",
+   "category": "neutral",
+   "hours": 0.01,
+   "events": 4,
+   "category_share": 100.0,
+   "categories": [
+    {
+     "category": "neutral",
+     "hours": 0.01
+    }
+   ]
+  }
+ ],
+ "daily": [
+  {
+   "date": "2026-09-08",
+   "productive": 2.85,
+   "total": 5.35
+  },
+  {
+   "date": "2026-09-09",
+   "productive": 0.7,
+   "total": 7.14
+  },
+  {
+   "date": "2026-09-10",
+   "productive": 5.77,
+   "total": 7.89
+  },
+  {
+   "date": "2026-09-11",
+   "productive": 3.04,
+   "total": 7.1
+  },
+  {
+   "date": "2026-09-12",
+   "productive": 3.53,
+   "total": 5.65
+  },
+  {
+   "date": "2026-09-13",
+   "productive": 6.04,
+   "total": 6.46
+  },
+  {
+   "date": "2026-09-14",
+   "productive": 1.77,
+   "total": 2.36
+  }
+ ],
+ "last_seen": "2026-01-01T09:00:00",
+ "has_data": true
+}

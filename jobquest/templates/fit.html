@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Fit check · JobQuest{% endblock %}
+
+{% block content %}
+<div class="spread mb">
+  <div>
+    <h1 style="margin:0">Fit check</h1>
+    <div class="small muted"><a href="/radar">← radar</a></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0"><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a></h3>
+  <div class="small muted">{{ p.company }} · {{ p.location or 'location not stated' }} · title score {{ '%.2f'|format(p.score) }} ({{ p.reason }})</div>
+</div>
+
+{% if job and job.state == 'running' %}
+<div class="card"><b>Reading the posting on this laptop…</b>
+  <div class="small muted">A local model on the CPU takes about a minute or two. Nothing leaves this machine. This page refreshes itself.</div></div>
+<script>setTimeout(function(){ location.reload(); }, 4000);</script>
+{% elif job and job.state == 'error' %}
+<div class="card" style="border-color:#ef4d64"><b>Could not run:</b> {{ job.error }}</div>
+{% endif %}
+
+{% if fit %}
+<div class="card">
+  <div class="spread">
+    <div>
+      <span class="mono" style="font-size:2rem">{{ fit.overall }}</span><span class="muted">/100</span>
+      <span class="pill">{{ fit.verdict or '—' }}</span>
+    </div>
+    <form method="post" action="/radar/{{ p.id }}/fit" class="inline">
+      <input type="hidden" name="force" value="1">
+      <button class="tiny ghost">run again</button>
+    </form>
+  </div>
+  <div class="small muted">
+    Checked {{ fit.created_at.replace('T',' ')[:16] }} · engine: {{ fit.engine }}{% if fit.engine == 'rules' %} (local model off - rules only){% endif %}.
+    {% if not fit.text_available %}<b>The posting page could not be read, so this was judged from the title only.</b>{% endif %}
+    {% if fit.years_required %}Asks for {{ fit.years_required }}+ years.{% endif %}
+  </div>
+  {% if fit.summary %}<p style="margin:.6rem 0 0">{{ fit.summary }}</p>{% endif %}
+  {% if fit.model_note %}<div class="small" style="color:#f5a524">{{ fit.model_note }}</div>{% endif %}
+  {% if fit.flagged %}
+  <div class="small" style="color:#f5a524;margin-top:.4rem">⚠ {{ fit.guard_verdict }}</div>
+  {% elif fit.guard_verdict %}<div class="small muted">{{ fit.guard_verdict }}</div>{% endif %}
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Dimension</th><th style="width:7rem">Result</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for key, label in [('gate_eligibility','Eligibility'),('gate_language','Language'),('skills','Technical skills'),('experience','Experience'),('culture','Culture'),('location','Location'),('career','Career alignment')] %}
+      {% set d = fit.dimensions.get(key) %}
+      {% if d %}<tr><td>{{ label }}</td>
+        <td class="mono">{% if d.score is defined %}{{ d.score }}/100{% else %}{{ d.result }}{% endif %}</td>
+        <td class="small">{{ d.note }}</td></tr>{% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="grid g2 mb">
+  <div class="card"><h3 style="margin-top:0">Strengths</h3>
+    <ul>{% for s in fit.strengths %}<li>{{ s }}</li>{% else %}<li class="muted">none listed</li>{% endfor %}</ul></div>
+  <div class="card"><h3 style="margin-top:0">Gaps</h3>
+    <ul>{% for g in fit.gaps %}<li>{{ g }}</li>{% else %}<li class="muted">none listed</li>{% endfor %}</ul></div>
+</div>
+{% if fit.other_skills %}<div class="card small"><b>Also mentioned (not scored):</b> {{ fit.other_skills|join(', ') }}</div>{% endif %}
+{% if fit.recommendation %}<div class="card"><b>Recommendation.</b> {{ fit.recommendation }}</div>{% endif %}
+
+{% else %}
+<div class="card">
+  <p>This reads the full posting - after stripping hidden text and injection-style lines - and judges it against
+  your private profile: skills you have and lack, years asked vs. yours, seniority, location, and the
+  eligibility and language gates.</p>
+  <p class="small muted"><b>Nothing leaves this laptop.</b> A local model (<span class="mono">{{ local.model }}</span> via
+  Ollama) reads the posting; plain rules do the judging. It takes about a minute or two on the CPU.
+  {% if not local.running %}Ollama will be started for you if it isn't running.{% endif %}</p>
+  {% if not has_profile %}<p style="color:#f5a524">No profile found. Create <span class="mono">data/profile.md</span> first.</p>
+  {% elif local.ollama and not local.installed and local.running %}<p style="color:#f5a524">Model not downloaded: run <span class="mono">ollama pull {{ local.model }}</span>. The rules-only check still works.</p>{% endif %}
+  {% if has_profile %}{% if not (job and job.state == 'running') %}<form method="post" action="/radar/{{ p.id }}/fit"><button>Check fit</button></form>{% endif %}{% endif %}
+</div>
+{% endif %}
+<p class="small muted" style="margin-top:1rem">
+  The posting is cleaned by JobQuest's own posting guard before anything reads it.
+</p>
+{% endblock %}

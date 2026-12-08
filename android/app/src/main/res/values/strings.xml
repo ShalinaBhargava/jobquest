@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">JobQuest</string>
+    <string name="blocker_label">JobQuest focus blocker</string>
+    <string name="blocker_description">During a focus session, JobQuest checks which app is in front and covers apps that aren\'t job apps with a block screen. It only looks at app names, never at what\'s on your screen, and does nothing when no session is running.</string>
+</resources>

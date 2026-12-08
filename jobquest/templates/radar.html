@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Radar · JobQuest{% endblock %}
+
+{% block content %}
+
+<div class="spread mb">
+  <div>
+    <h1 style="margin:0">Job radar</h1>
+    <div class="small muted">
+      {{ radar.total }} postings seen, {{ radar.new }} new.
+      {% if radar.last_run %}Last run {{ radar.last_run.replace('T',' ')[:16] }}.{% else %}Never run.{% endif %}
+      Alerts at score ≥ {{ radar.min_score }}.
+    </div>
+  </div>
+  <form method="post" action="/radar/run" class="inline">
+    <button class="tiny">run radar now</button>
+  </form>
+</div>
+
+<div class="grid g2 mb">
+  <div class="card tight">
+    <h3 style="margin-top:0">Sources</h3>
+    <div class="small">
+      {% for f in radar.feeds %}<span class="pill">{{ f }}</span> {% endfor %}
+      {% if radar.mail %}<span class="pill">LinkedIn alert mails</span>{% endif %}
+    </div>
+    {% if radar.manual %}
+    <div class="small muted" style="margin-top:.4rem">
+      No public feed yet (LinkedIn mails only): {{ radar.manual | join(', ') }}. Edit <span class="mono">config/radar.yaml</span>.
+    </div>
+    {% endif %}
+  </div>
+  <div class="card tight">
+    <h3 style="margin-top:0">Show</h3>
+    <form method="get" action="/radar" class="row small">
+      <select name="status">
+        <option value="" {{ 'selected' if not filter_status }}>all statuses</option>
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filter_status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+      <label>min score <input type="number" name="min_score" step="0.05" min="0" max="1" value="{{ min_score }}" style="width:5rem"></label>
+      <label><input type="checkbox" name="abroad" value="1" {{ 'checked' if show_abroad }}> include abroad on-site</label>
+      <button class="tiny">filter</button>
+    </form>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th>Seen</th><th>Company</th><th>Title</th><th>Location</th><th style="text-align:right">Fit</th><th></th></tr></thead>
+  <tbody>
+  {% for p in postings %}
+    <tr class="{{ 'muted' if p.status == 'dismissed' }}">
+      <td class="mono small muted">{{ p.first_seen_at[5:16].replace('T',' ') }}</td>
+      <td>
+        {{ p.company }}
+        {% if p.tier == 'top' %}<span class="chip" style="background:#f5a52422;color:#f5a524">top</span>
+        {% elif p.tier == 'product' %}<span class="pill">product</span>{% endif %}
+      </td>
+      <td><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+        <div class="small muted">{{ p.source }} · {{ p.reason }}{% if p.also_in %} · +{{ p.also_in }} more location{{ 's' if p.also_in != 1 }}{% endif %}</div></td>
+      <td class="small">{{ p.location }}</td>
+      <td class="mono" style="text-align:right">{{ '%.2f'|format(p.score) }}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <a class="tiny" href="/radar/{{ p.id }}/fit" title="Read the whole posting and judge it against your profile">{% if p.fit_overall is not none %}fit {{ p.fit_overall }}{% else %}check fit{% endif %}</a>
+        <span class="pill">{{ p.status }}</span>
+        {% for s in statuses if s != p.status and s != 'new' %}
+        <form method="post" action="/radar/{{ p.id }}/status" class="inline">
+          <input type="hidden" name="status" value="{{ s }}">
+          <input type="hidden" name="back" value="{{ request.url.path }}{{ ('?' ~ request.url.query) if request.url.query }}">
+          <button class="tiny ghost">{{ s }}</button>
+        </form>
+        {% endfor %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted small">Nothing yet. Press “run radar now”, or wait for the hourly poll.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

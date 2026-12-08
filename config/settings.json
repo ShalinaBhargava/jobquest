@@ -1,0 +1,88 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8765,
+    "_comment_host": "0.0.0.0 lets your phone reach the dashboard over Wi-Fi. Use 127.0.0.1 to lock it to this laptop only.",
+    "https": false,
+    "_comment_https": "true ADDS a second, HTTPS listener on https_port for the phone. Plain http on `port` keeps running exactly as before, so the browser extension and the laptop dashboard are untouched - localhost is already a secure context and never needed TLS. Install data/tls/ca.crt on the phone only.",
+    "https_port": 8766
+  },
+  "tracking": {
+    "poll_seconds": 5,
+    "idle_threshold_seconds": 180,
+    "min_event_seconds": 3,
+    "browser_history_poll_seconds": 300,
+    "track_window_titles": true,
+    "_comment_titles": "Set false to record only app names, never window titles (titles can leak document/email subjects).",
+    "max_passive_minutes": 30,
+    "passive_credit": 1.0,
+    "_comment_passive": "Focused but no input for idle_threshold_seconds still counts as work - reading, reviewing, watching a run. max_passive_minutes caps one unbroken stretch so a laptop left on cannot invent hours; passive_credit (0.0-1.0) is how much of a passive second counts toward your goal.",
+    "max_slice_minutes": 60
+  },
+  "goals": {
+    "week_starts_on": "monday",
+    "default_weekly_target_hours": 25,
+    "deadline_warning_days": 3,
+    "stale_story_days": 5
+  },
+  "llm": {
+    "enabled": true,
+    "cli_path": null,
+    "model": "default",
+    "model_fast": "claude-haiku-4-5",
+    "timeout_seconds": 180,
+    "_comment": "Runs `claude -p` headlessly on your Claude subscription - no API key, no extra billing.",
+    "_comment_model": "'default' uses whatever model your Claude Code session uses. Reports run 3x/day; classification uses model_fast and is batched into one call.",
+    "_comment_cli_path": "null = auto-detect `claude` on PATH. Set an absolute path if detection fails.",
+    "_comment_fallback": "If the CLI is missing or logged out, JobQuest falls back to deterministic rule-based reports. Nothing breaks."
+  },
+  "sync": {
+    "_comment": "Credentials belong in config/secrets.json, which overlays this file. See the Setup page.",
+    "calendar_ics_urls": [],
+    "_comment_calendar": "Google Calendar > Settings for my calendars > Integrate calendar > 'Secret address in iCal format'. No OAuth, no token expiry. Treat the URL as a password.",
+    "imap_host": "imap.gmail.com",
+    "imap_user": null,
+    "imap_app_password": null,
+    "_comment_imap": "16-character app password from myaccount.google.com/apppasswords (needs 2-Step Verification). Mail is read with BODY.PEEK, so nothing is ever marked as read.",
+    "imap_accounts": [],
+    "_comment_imap_accounts": "Extra mailboxes to scan, each {\"user\": \"...\", \"app_password\": \"...\"}. An app password is issued per Google account, so every address needs its own - one listed without a password is skipped and reported, not an error. Put the real values in secrets.json. imap_user above is scanned first and still works on its own.",
+    "imap_folder": "INBOX",
+    "email_days_back": 30,
+    "email_max_messages": 400,
+    "my_email_addresses": [],
+    "_comment_addresses": "Your own addresses, so you are not mistaken for the hiring company on a calendar invite.",
+    "create_prep_stories": true,
+    "prep_story_hours": 2.0,
+    "interval_minutes": 30,
+    "company_aliases": {},
+    "_comment_company_aliases": "Maps a company name the sync derives (usually from an email domain) onto the company it should be filed under, e.g. {\"Client Name\": \"Agency Name\"}. Empty by default."
+  },
+  "prep": {
+    "auto_draft": true,
+    "resume_file": "data/resume.md",
+    "_comment": "When a sync finds an interview at a company with no guide in data/prep/, Claude drafts one from the invitation and this resume, and an alert asks you to review it. Set auto_draft to false to get a placeholder file instead."
+  },
+  "radar": {
+    "enabled": true,
+    "interval_minutes": 60,
+    "min_score": 0.8,
+    "alert_abroad": false,
+    "email_days_back": 3,
+    "_comment": "Polls the public job feeds in config/radar.yaml plus LinkedIn job-alert mails, scores each posting 0-1 (title, seniority fit, location, and the job category / years required when the feed provides them), and raises a job_match alert (job_match_top for tier: top companies) for anything at or above min_score - one alert per company per cycle, at most 3 a cycle. Lower min_score (e.g. 0.6) to see more. The phone shows those as notifications."
+  },
+  "local_llm": {
+    "url": "http://127.0.0.1:11434",
+    "model": "gemma3:4b",
+    "num_ctx": 4096,
+    "keep_alive": "5m",
+    "_comment": "Ollama on this laptop, used by the deep fit check. Only loopback addresses are accepted, so nothing sent here can leave the machine. Runs on the CPU: expect a minute or two per posting."
+  },
+  "agent": {
+    "standup_time": "09:00",
+    "evening_review_time": "21:30",
+    "weekly_review_day": "sunday",
+    "weekly_review_time": "19:00",
+    "auto_classify_unknown": true,
+    "auto_pickup_urgent": true
+  }
+}

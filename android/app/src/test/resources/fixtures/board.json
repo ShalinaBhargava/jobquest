@@ -1,0 +1,158 @@
+{
+ "week_start": "2026-09-14",
+ "epic": {
+  "id": 1,
+  "key": "EPIC-1",
+  "title": "sample title",
+  "description": "sample description",
+  "status": "active",
+  "target_date": "2026-12-04",
+  "created_at": "2026-09-05T04:01:21",
+  "stories_total": 7,
+  "stories_done": 6,
+  "pct": 85.7,
+  "days_left": 81
+ },
+ "stories": [
+  {
+   "id": 13,
+   "key": "JOB-13",
+   "title": "sample title",
+   "description": "sample description",
+   "status": "in_progress",
+   "priority": 2,
+   "category": null,
+   "epic_id": 1,
+   "epic_key": "EPIC-1",
+   "epic_title": "Land a new job",
+   "week_start": "2026-09-14",
+   "target_hours": 10.0,
+   "logged_hours": 0.52,
+   "pct": 5.2,
+   "due_date": "2026-09-20",
+   "days_left": 6,
+   "overdue": false,
+   "at_risk": false,
+   "picked_up_at": null,
+   "tasks": [
+    {
+     "id": 6,
+     "story_id": 13,
+     "title": "sample title",
+     "status": "todo",
+     "created_at": "2026-09-14T08:44:32",
+     "completed_at": null
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "week_start": "2026-09-14",
+  "week_end": "2026-09-20",
+  "target_hours": 10.0,
+  "logged_hours": 1.77,
+  "total_tracked_hours": 2.36,
+  "distraction_hours": 0.59,
+  "hours_pct": 17.7,
+  "expected_hours": 1.4,
+  "pace_delta": 0.4,
+  "on_pace": true,
+  "elapsed_pct": 14.3,
+  "stories_total": 1,
+  "stories_done": 0,
+  "stories_pct": 0.0,
+  "overdue": [],
+  "at_risk": [],
+  "stories": [
+   {
+    "id": 13,
+    "key": "JOB-13",
+    "title": "sample title",
+    "description": "sample description",
+    "status": "in_progress",
+    "priority": 2,
+    "category": null,
+    "epic_id": 1,
+    "epic_key": "EPIC-1",
+    "epic_title": "Land a new job",
+    "week_start": "2026-09-14",
+    "target_hours": 10.0,
+    "logged_hours": 0.52,
+    "pct": 5.2,
+    "due_date": "2026-09-20",
+    "days_left": 6,
+    "overdue": false,
+    "at_risk": false,
+    "picked_up_at": null
+   }
+  ],
+  "by_category": {
+   "building": {
+    "hours": 1.46,
+    "productive": true
+   },
+   "neutral": {
+    "hours": 0.58,
+    "productive": false
+   },
+   "practice": {
+    "hours": 0.15,
+    "productive": true
+   },
+   "admin": {
+    "hours": 0.06,
+    "productive": true
+   },
+   "networking": {
+    "hours": 0.04,
+    "productive": true
+   },
+   "research": {
+    "hours": 0.03,
+    "productive": true
+   },
+   "learning": {
+    "hours": 0.02,
+    "productive": true
+   },
+   "distraction": {
+    "hours": 0.01,
+    "productive": false
+   },
+   "applications": {
+    "hours": 0.01,
+    "productive": true
+   }
+  },
+  "daily": {
+   "2026-09-14": {
+    "productive": 1.77,
+    "total": 2.36
+   },
+   "2026-09-15": {
+    "productive": 0.0,
+    "total": 0.0
+   },
+   "2026-09-16": {
+    "productive": 0.0,
+    "total": 0.0
+   },
+   "2026-09-17": {
+    "productive": 0.0,
+    "total": 0.0
+   },
+   "2026-09-18": {
+    "productive": 0.0,
+    "total": 0.0
+   },
+   "2026-09-19": {
+    "productive": 0.0,
+    "total": 0.0
+   },
+   "2026-09-20": {
+    "productive": 0.0,
+    "total": 0.0
+   }
+  }
+ }
+}

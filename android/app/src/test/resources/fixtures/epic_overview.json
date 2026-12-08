@@ -1,0 +1,157 @@
+{
+ "epic": {
+  "id": 1,
+  "key": "EPIC-1",
+  "title": "sample title",
+  "description": "sample description",
+  "status": "active",
+  "target_date": "2026-12-04",
+  "created_at": "2026-09-05T04:01:21",
+  "stories_total": 7,
+  "stories_done": 6,
+  "pct": 85.7,
+  "days_left": 81
+ },
+ "series": [
+  {
+   "week_start": "2026-06-22",
+   "label": "22 Jun",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-06-29",
+   "label": "29 Jun",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-07-06",
+   "label": "06 Jul",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-07-13",
+   "label": "13 Jul",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-07-20",
+   "label": "20 Jul",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-07-27",
+   "label": "27 Jul",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-08-03",
+   "label": "03 Aug",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-08-10",
+   "label": "10 Aug",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-08-17",
+   "label": "17 Aug",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-08-24",
+   "label": "24 Aug",
+   "hours": 0.0,
+   "stories_done": 0,
+   "applications": 0,
+   "interviews": 0,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-08-31",
+   "label": "31 Aug",
+   "hours": 16.69,
+   "stories_done": 2,
+   "applications": 2,
+   "interviews": 2,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-09-07",
+   "label": "07 Sep",
+   "hours": 22.05,
+   "stories_done": 2,
+   "applications": 18,
+   "interviews": 4,
+   "is_current": false
+  },
+  {
+   "week_start": "2026-09-14",
+   "label": "14 Sep",
+   "hours": 1.77,
+   "stories_done": 2,
+   "applications": 9,
+   "interviews": 0,
+   "is_current": true
+  }
+ ],
+ "funnel": {
+  "total": 29,
+  "reached": {
+   "applied": 25,
+   "screening": 6,
+   "interview": 5,
+   "offer": 0
+  },
+  "rejected": 4,
+  "ghosted": 0,
+  "interviews_scheduled": 1,
+  "interviews_done": 6,
+  "response_rate": 20.7,
+  "interview_rate": 17.2
+ },
+ "totals": {
+  "hours": 40.5,
+  "stories_done": 6,
+  "applications": 29,
+  "interviews": 6
+ },
+ "avg_hours_per_week": 13.5,
+ "hours_per_interview": 6.8
+}

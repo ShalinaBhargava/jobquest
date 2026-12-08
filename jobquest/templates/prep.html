@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}{{ guide.title ~ ' · ' if guide }}Prep · JobQuest{% endblock %}
+
+{% block content %}
+{% if not guide %}
+<h1>Prep</h1>
+<div class="card">
+  <p class="muted">No study guides yet. Add markdown files to <code class="k">{{ prep_dir }}</code>
+  — the format is described in <code class="k">FORMAT.md</code> there.</p>
+</div>
+{% else %}
+<nav class="prep-tabs" aria-label="Study guides">
+  {% for g in guides %}
+    {% if loop.first or (g.kind == 'bank') != (loop.previtem.kind == 'bank') %}
+      <span class="prep-tabs-label">{{ 'Question banks' if g.kind == 'bank' else 'Interviews' }}</span>
+    {% endif %}
+    <a class="prep-tab {{ 'on' if g.slug == guide.slug }}" href="/prep/{{ g.slug }}">
+      <span class="prep-tab-name">{{ g.tab or g.company or g.title }}</span>
+      <span class="prep-tab-sub">{{ g.interview.when_label[-5:] if g.interview else '' }}{{ ' · ' if g.interview }}{{ g.known }}/{{ g.card_count }}</span>
+    </a>
+  {% endfor %}
+</nav>
+<div class="prep">
+  <main class="prep-main" id="prep" data-slug="{{ guide.slug }}">
+    <header class="card prep-head">
+      <div class="spread">
+        <div>
+          <h1 style="margin:0">{{ guide.title }}</h1>
+          {% if guide.summary %}<p class="muted" style="margin:.3rem 0 0">{{ guide.summary }}</p>{% endif %}
+        </div>
+        {% if guide.interview %}
+          <div class="prep-when">
+            <div class="mono">{{ guide.interview.when_label }}</div>
+            <div class="small muted">{{ days_label(guide.interview.days_away) }}{% if guide.interview.location %} ·
+              {% if guide.interview.location.startswith('http') %}<a href="{{ guide.interview.location }}" target="_blank" rel="noopener">join link</a>
+              {% else %}{{ guide.interview.location }}{% endif %}{% endif %}</div>
+          </div>
+        {% endif %}
+      </div>
+      {% set total = guide.card_count %}
+      <div class="prep-progress" title="{{ guide.known }} known, {{ guide.review }} to review, {{ total - guide.known - guide.review }} not yet studied">
+        <div class="bar good"><i style="width: {{ (100 * guide.known / total) if total else 0 }}%"></i></div>
+        <span class="small muted"><b data-count="known">{{ guide.known }}</b> known ·
+          <b data-count="review">{{ guide.review }}</b> to review · {{ total }} cards ·
+          <span data-studied title="Logged to the prep story on the board while this page is open and in use">{{ '%dm studied today' % guide.studied_minutes if guide.studied_minutes else 'not studied today' }}</span></span>
+      </div>
+      <div class="row prep-tools">
+        <span class="small muted">Show</span>
+        <button class="tiny {{ 'on' if show == 'all' }}" data-show="all" type="button">all cards</button>
+        <button class="tiny {{ 'on' if show == 'review' }}" data-show="review" type="button">to review</button>
+        <button class="tiny {{ 'on' if show == 'new' }}" data-show="new" type="button">not studied</button>
+        <span class="prep-gap"></span>
+        <button class="tiny ghost" data-action="expand" type="button">reveal all answers</button>
+        <button class="tiny primary" data-action="quiz" type="button">Quiz me</button>
+      </div>
+    </header>
+
+    <nav class="prep-sections" aria-label="Sections">
+      {% for s in guide.sections %}
+        <a class="prep-section-tab" href="#{{ s.anchor }}" data-section="{{ s.anchor }}">{{ s.title }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="card prep-quiz" hidden>
+      <div class="spread">
+        <span class="small muted" data-quiz-pos></span>
+        <span class="row">
+          <button class="tiny ghost" data-quiz="shuffle" type="button">shuffle</button>
+          <button class="tiny ghost" data-quiz="exit" type="button">exit quiz</button>
+        </span>
+      </div>
+      <div class="prep-quiz-card"></div>
+      <div class="row prep-quiz-nav">
+        <button class="tiny" data-quiz="prev" type="button">← previous</button>
+        <button class="tiny primary" data-quiz="reveal" type="button">Show answer (space)</button>
+        <button class="tiny" data-quiz="next" type="button">next →</button>
+      </div>
+      <p class="small muted" style="margin:0">Keys: space reveal · <b>k</b> got it · <b>r</b> review again · ← →</p>
+    </div>
+
+    {% for s in guide.sections %}
+    <section class="card prep-section" id="{{ s.anchor }}">
+      <h2>{{ s.title }}</h2>
+      {% for b in s.blocks %}
+        {% if b.type == 'md' %}
+          <div class="prose">{{ b.md | md | safe }}</div>
+        {% else %}
+          <details class="qcard" data-id="{{ b.id }}" data-state="{{ b.state or '' }}">
+            <summary>
+              <span class="qdot" aria-hidden="true"></span>
+              <span class="qtext">{{ b.q }}</span>
+              {% for t in b.tags %}<span class="pill">{{ t }}</span>{% endfor %}
+            </summary>
+            <div class="prose answer">{{ b.answer | md | safe }}</div>
+            <form method="post" action="/prep/cards/{{ b.id }}" class="row qmarks">
+              <input type="hidden" name="back" value="/prep/{{ guide.slug }}#{{ s.anchor }}">
+              <button class="tiny {{ 'on' if b.state == 'known' }}" name="state" value="known">Got it</button>
+              <button class="tiny {{ 'on' if b.state == 'review' }}" name="state" value="review">Review again</button>
+              <button class="tiny ghost" name="state" value="">Clear</button>
+            </form>
+          </details>
+        {% endif %}
+      {% endfor %}
+      <div class="prep-pager">
+        <span>{% if not loop.first %}{% set prev = guide.sections[loop.index0 - 1] %}<a href="#{{ prev.anchor }}" data-go="{{ prev.anchor }}">← {{ prev.title }}</a>{% endif %}</span>
+        <span>{% if not loop.last %}{% set nxt = guide.sections[loop.index0 + 1] %}<a href="#{{ nxt.anchor }}" data-go="{{ nxt.anchor }}">{{ nxt.title }} →</a>{% endif %}</span>
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("prep");
+  const cards = [...root.querySelectorAll(".qcard")];
+  const quiz = root.querySelector(".prep-quiz");
+  let show = new URLSearchParams(location.search).get("show") || "all";
+  let deck = [], pos = 0;
+
+  const visible = c => show === "all" || (show === "review" ? c.dataset.state === "review" : !c.dataset.state);
+
+  const sections = [...root.querySelectorAll(".prep-section")];
+  const sectionTabs = [...root.querySelectorAll(".prep-section-tab")];
+  let current = (location.hash || "").slice(1);
+  if (!sections.some(s => s.id === current)) current = sections[0] ? sections[0].id : "";
+
+  // One section at a time. A filter ("to review", "not studied") lists matching cards from
+  // every section instead, since that is what it is for.
+  function applyFilter() {
+    for (const c of cards) c.hidden = !visible(c);
+    const filtering = show !== "all";
+    for (const s of sections) {
+      const matches = [...s.querySelectorAll(".qcard")].some(c => !c.hidden);
+      s.hidden = filtering ? !matches : s.id !== current;
+    }
+    root.querySelector(".prep-sections").hidden = filtering;
+    sectionTabs.forEach(t => t.classList.toggle("on", t.dataset.section === current));
+    root.querySelectorAll("[data-show]").forEach(b => b.classList.toggle("on", b.dataset.show === show));
+  }
+
+  function openSection(anchor) {
+    current = anchor;
+    history.replaceState(null, "", `${location.search}#${current}`);
+    applyFilter();
+    const tab = sectionTabs.find(t => t.dataset.section === anchor);
+    if (tab) tab.scrollIntoView({block: "nearest", inline: "center"});
+  }
+
+  root.addEventListener("click", e => {
+    const link = e.target.closest(".prep-section-tab, [data-go]");
+    if (!link) return;
+    e.preventDefault();
+    openSection(link.dataset.section || link.dataset.go);
+    if (link.dataset.go) root.querySelector(".prep-sections").scrollIntoView({block: "start"});
+  });
+
+  function counts() {
+    root.querySelector('[data-count="known"]').textContent = cards.filter(c => c.dataset.state === "known").length;
+    root.querySelector('[data-count="review"]').textContent = cards.filter(c => c.dataset.state === "review").length;
+    root.querySelector(".prep-progress .bar i").style.width =
+      (cards.length ? 100 * cards.filter(c => c.dataset.state === "known").length / cards.length : 0) + "%";
+  }
+
+  async function mark(card, state) {
+    const res = await fetch(`/api/prep/cards/${card.dataset.id}`, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({state: state || null}),
+    });
+    if (!res.ok) return false;
+    card.dataset.state = state || "";
+    card.querySelectorAll(".qmarks button").forEach(b => b.classList.toggle("on", !!state && b.value === state));
+    counts();
+    return true;
+  }
+
+  root.addEventListener("click", async e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const form = btn.closest(".qmarks");
+    if (form) {
+      e.preventDefault();
+      const card = btn.closest(".qcard, .prep-quiz-card");
+      const target = card.classList.contains("qcard") ? card : deck[pos];
+      if (await mark(target, btn.value) && quiz.hidden === false) renderQuiz();
+      return;
+    }
+    if (btn.dataset.show) { show = btn.dataset.show; applyFilter(); history.replaceState(null, "", `?show=${show}#${current}`); }
+    if (btn.dataset.action === "expand") {
+      const open = btn.textContent.startsWith("reveal");
+      cards.forEach(c => c.open = open);
+      btn.textContent = open ? "hide all answers" : "reveal all answers";
+    }
+    if (btn.dataset.action === "quiz") startQuiz();
+    if (btn.dataset.quiz) quizAction(btn.dataset.quiz);
+  });
+
+  function startQuiz() {
+    deck = cards.filter(visible);
+    if (!deck.length) { alert("No cards in this view."); return; }
+    pos = 0;
+    quiz.hidden = false;
+    sections.forEach(s => s.style.display = "none");
+    root.querySelector(".prep-sections").style.display = "none";
+    renderQuiz();
+    quiz.scrollIntoView({block: "start"});
+  }
+
+  function renderQuiz(reveal = false) {
+    const src = deck[pos];
+    const holder = quiz.querySelector(".prep-quiz-card");
+    const section = src.closest(".prep-section").querySelector("h2").textContent;
+    holder.innerHTML = `<div class="small muted">${section}</div>
+      <div class="qtext big">${src.querySelector(".qtext").innerHTML}</div>
+      <div class="prose answer" ${reveal ? "" : "hidden"}>${src.querySelector(".answer").innerHTML}</div>
+      <div class="row qmarks" ${reveal ? "" : "hidden"}>
+        <button class="tiny ${src.dataset.state === "known" ? "on" : ""}" value="known">Got it (k)</button>
+        <button class="tiny ${src.dataset.state === "review" ? "on" : ""}" value="review">Review again (r)</button>
+      </div>`;
+    quiz.querySelector("[data-quiz-pos]").textContent = `Card ${pos + 1} of ${deck.length}`;
+  }
+
+  function quizAction(action) {
+    const holder = quiz.querySelector(".prep-quiz-card");
+    if (action === "reveal") { holder.querySelectorAll("[hidden]").forEach(n => n.hidden = false); }
+    if (action === "next" && pos < deck.length - 1) { pos++; renderQuiz(); }
+    if (action === "prev" && pos > 0) { pos--; renderQuiz(); }
+    if (action === "shuffle") { deck.sort(() => Math.random() - .5); pos = 0; renderQuiz(); }
+    if (action === "exit") {
+      quiz.hidden = true;
+      sections.forEach(s => s.style.display = "");
+      root.querySelector(".prep-sections").style.display = "";
+      applyFilter();
+    }
+  }
+
+  document.addEventListener("keydown", async e => {
+    if (quiz.hidden || e.target.closest("input, textarea")) return;
+    if (e.key === " ") { e.preventDefault(); quizAction("reveal"); }
+    if (e.key === "ArrowRight") quizAction("next");
+    if (e.key === "ArrowLeft") quizAction("prev");
+    if (e.key === "k" || e.key === "r") {
+      if (await mark(deck[pos], e.key === "k" ? "known" : "review")) {
+        if (pos < deck.length - 1) { pos++; renderQuiz(); } else renderQuiz(true);
+      }
+    }
+  });
+
+  // ---- study time -----------------------------------------------------------------
+  // Beat only while this page is visible and recently used, so the prep story's hours are
+  // time actually spent here - a tab left open overnight logs nothing.
+  const BEAT_MS = 60000, IDLE_MS = 180000;
+  let lastBeat = Date.now(), lastActive = Date.now();
+  ["pointerdown", "keydown", "scroll", "wheel", "touchstart"].forEach(
+    e => addEventListener(e, () => { lastActive = Date.now(); }, {passive: true}));
+
+  async function beat(final = false) {
+    const now = Date.now();
+    const seconds = Math.round((now - lastBeat) / 1000);
+    lastBeat = now;
+    if (seconds < 5 || document.visibilityState !== "visible" || now - lastActive > IDLE_MS) return;
+    try {
+      const res = await fetch("/api/prep/study", {
+        method: "POST", headers: {"Content-Type": "application/json"}, keepalive: final,
+        body: JSON.stringify({slug: root.dataset.slug, seconds, device: "laptop"}),
+      });
+      const data = await res.json();
+      const label = root.querySelector("[data-studied]");
+      if (data.logged && label) label.textContent = `${Math.round(data.minutes_today)}m studied today`;
+    } catch (e) { /* offline: the next beat carries on, nothing is queued */ }
+  }
+
+  setInterval(beat, BEAT_MS);
+  addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") beat(true); else lastBeat = Date.now();
+  });
+  addEventListener("pagehide", () => beat(true));
+
+  applyFilter();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Setup · JobQuest{% endblock %}
+
+{% block content %}
+
+<h1>Setup</h1>
+<p class="muted">Everything here is optional and free. The laptop tracker, board and dashboard
+already work — these steps add the browser, phone and local-AI pieces.</p>
+
+<div class="grid g3 mb">
+  <div class="card stat">
+    <div class="l">Activity rows</div>
+    <div class="n">{{ counts.activity }}</div>
+    <div class="sub">{{ counts.sessions }} session events</div>
+  </div>
+  <div class="card stat">
+    <div class="l">Browser extension</div>
+    <div class="n" style="color: {{ 'var(--good)' if ext_alive else 'var(--muted)' }}">{{ 'live' if ext_alive else 'off' }}</div>
+    <div class="sub">
+      {% if not ext_alive %}falling back to history polling
+      {% elif ext_version %}v{{ ext_version }} · reporting focused-tab and passive time
+      {% else %}<span style="color:var(--warn)">older build — reload it at chrome://extensions
+        to collect passive reading time</span>{% endif %}
+    </div>
+  </div>
+  <div class="card stat">
+    <div class="l">Phone rows</div>
+    <div class="n">{{ counts.phone }}</div>
+    <div class="sub">{{ 'from JobQuest Cats' if counts.phone else 'app not paired yet' }}</div>
+  </div>
+</div>
+
+<div class="card mb">
+  <h2>1 · Pair the JobQuest Cats app</h2>
+  <p class="small">The Android app runs focus sessions, blocks non-job apps while they run, and
+  uploads the phone's app usage here on its own. Laptop and phone must be on the same Wi-Fi.</p>
+  <ol class="steps small">
+    <li>Install the app (<code class="k">android/app/build/outputs/apk/</code>), then open
+      <strong>Settings</strong> in it.</li>
+    <li>Tap <strong>Find laptop</strong>, or type this address and tap <strong>Connect</strong>:
+      <pre>{{ app_url }}</pre></li>
+    {% if token_set %}
+    <li>This laptop asks for a token.
+      {% if show_token %}Paste it into the <strong>Token</strong> field:
+        <pre>{{ token }}</pre>
+      {% else %}It is only shown when this page is opened on the laptop itself, or in
+        <code class="k">server.api_token</code> in <code class="k">config/settings.json</code>.
+      {% endif %}</li>
+    {% else %}
+    <li>No token needed — <code class="k">server.api_token</code> isn't set, so anything on this
+      Wi-Fi can reach the API. Set one on shared networks.</li>
+    {% endif %}
+  </ol>
+  <p class="small muted">
+    {% if counts.phone %}Last phone activity {{ phone_last }} · {{ counts.focus }} focus sessions
+      uploaded. Details on the <a href="/mobile">Mobile</a> page.
+    {% else %}Nothing from the phone yet. Usage and finished sessions arrive the next time the app
+      syncs.{% endif %}
+    If the laptop's IP changes, the app finds it again by itself.</p>
+  <details style="margin-top:.8rem">
+    <summary>Use the dashboard in the phone's browser instead</summary>
+    <p class="small mt">Open <code class="k">{{ lan }}</code> on the phone.</p>
+    {% if pwa.phone_ok %}
+    <p class="small">In Chrome, tap ⋮ → <strong>Install app</strong>. It installs standalone,
+      with its own icon, served straight off your laptop — no store, no account, no hosting
+      bill. It works while the laptop is on and reachable, which is the trade for keeping
+      all data local.</p>
+    <p class="small muted">Nothing on this laptop changes: HTTPS runs as an extra listener on
+      port {{ pwa.https_port }} for the phone, while plain http keeps serving on
+      {{ pwa.http_port }} for this dashboard and the browser extension.</p>
+    {% if pwa.tls.stale %}
+      <div class="alert warn small">
+        <strong>The certificate no longer matches this laptop's address.</strong>
+        It was issued for <code class="k">{{ pwa.tls.issued_for|join(', ') }}</code> but you are
+        now on <code class="k">{{ pwa.lan_ip }}</code> — your Wi-Fi handed out a new lease.
+        Restart JobQuest and it will reissue automatically.
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="alert warn">
+      <strong>It will open, but it will not install as an app.</strong>
+      <p class="small" style="margin:.35rem 0 0">
+        Browsers only register a service worker — and only offer to install — on a
+        <em>secure context</em>: HTTPS, or localhost. {{ pwa.reason }}
+        Nothing in the manifest can change that; it is a browser rule, not a JobQuest bug.
+        The page itself works fine on the phone today, it just cannot become a home-screen app.
+      </p>
+    </div>
+    <p class="small" style="margin-top:.6rem"><strong>To make it installable</strong>, serve the
+      dashboard over HTTPS using a certificate authority that never leaves this laptop:</p>
+    <ol class="steps small">
+      <li>Set <code class="k">"https": true</code> under <code class="k">server</code> in
+        <code class="k">config/settings.json</code>, then restart JobQuest. A private CA and a
+        certificate for <code class="k">{{ pwa.lan_ip }}</code> are generated into
+        <code class="k">data/tls/</code> on first start.</li>
+      <li>On the phone, open
+        <code class="k">http://{{ pwa.lan_ip }}:{{ pwa.http_port }}/ca.crt</code> to download the
+        authority, and install it —
+        <em>Android:</em> Settings → Security → More security settings → Install from storage →
+        CA certificate.
+        <em>iOS:</em> install the profile, then Settings → General → About → Certificate Trust
+        Settings and switch it on.</li>
+      <li>Reopen <code class="k">https://{{ pwa.lan_ip }}:{{ pwa.https_port }}</code> on the
+        phone. Chrome will now offer <strong>Install app</strong>.</li>
+    </ol>
+    <div class="alert info small">
+      <strong>Nothing on this laptop changes.</strong> HTTPS is an <em>extra</em> listener on
+      port {{ pwa.https_port }}, for the phone. Plain http keeps serving on
+      {{ pwa.http_port }} exactly as it does now, so
+      <code class="k">http://127.0.0.1:{{ pwa.http_port }}</code> stays warning-free and the
+      browser extension — which posts to a hardcoded <code class="k">http://</code> endpoint —
+      keeps reporting untouched. There is no certificate to install on Windows.
+    </div>
+    <p class="small muted">The CA is generated on this machine and stays in
+      <code class="k">data/tls/</code>. Nothing is sent anywhere, and no tunnel or public
+      hostname is involved — which is the point of trusting your own certificate rather than
+      borrowing someone else's.
+      {% if not pwa.tls.openssl %}
+        <br><span style="color:var(--warn)">openssl was not found on this machine — it ships
+        with Git for Windows. HTTPS cannot be generated without it.</span>
+      {% endif %}
+    </p>
+  {% endif %}
+  </details>
+</div>
+
+<div class="card mb">
+  <h2>2 · Browser extension (per-second site tracking)</h2>
+  <ol class="steps small">
+    <li>Open <code class="k">chrome://extensions</code> and turn on <strong>Developer mode</strong> (top right).</li>
+    <li>Click <strong>Load unpacked</strong> and select the <code class="k">extension</code> folder inside your JobQuest directory.</li>
+    <li>That's it. The extension posts the focused tab's URL and duration to this server every 20 seconds.</li>
+  </ol>
+  <p class="small muted">While the extension is live, the desktop watcher stops recording browser
+  windows so the same minute is never counted twice. Works in Edge and Brave too, same steps.</p>
+</div>
+
+<div class="card mb">
+  <h2>3 · The AI writer (your Claude subscription)</h2>
+  {% if llm.ok %}
+    <p class="small" style="color:var(--good)">Connected — {{ llm.detail }}</p>
+  {% else %}
+    <p class="small" style="color:var(--warn)">{{ llm.detail }}</p>
+    <ol class="steps small">
+      <li>Make sure Claude Code is installed and signed in — run <code class="k">claude</code> once in a terminal.</li>
+      <li>Reload this page. JobQuest shells out to <code class="k">claude -p</code> and needs nothing else.</li>
+    </ol>
+  {% endif %}
+  <p class="small muted">This runs on the Claude subscription you already have — no API key, no
+  separate billing. It is used in exactly two places: writing your three daily/weekly reports, and
+  classifying newly-seen websites. Classification is batched into a single call per run rather than
+  one per site, because each invocation re-sends Claude Code's agent preamble.</p>
+  <p class="small muted">Skip it entirely if you like — every number on the dashboard is computed in
+  Python and never comes from the model. Without the CLI you get the same reports in plainer prose,
+  and new sites wait for you to classify them on the Activity page.</p>
+</div>
+
+<div class="card mb">
+  <h2>4 · Sync interviews from your calendar and inbox</h2>
+  <div class="row mb">
+    <span class="pill">Calendar:
+      <strong style="color: {{ 'var(--good)' if sync_status.calendar_configured else 'var(--muted)' }}">
+        {{ 'connected' if sync_status.calendar_configured else 'not set up' }}</strong></span>
+    <span class="pill">Email:
+      <strong style="color: {{ 'var(--good)' if sync_status.email_configured else 'var(--muted)' }}">
+        {{ 'connected' if sync_status.email_configured else 'not set up' }}</strong>
+      {% if sync_status.email_mailboxes %}
+        <span class="small muted">· {{ sync_status.email_mailboxes | join(', ') }}</span>
+      {% endif %}</span>
+  </div>
+
+  {% if sync_status.email_needs_password %}
+    <p class="small" style="color: var(--warn)">
+      Not scanned, no app password yet:
+      <strong>{{ sync_status.email_needs_password | join(', ') }}</strong>.
+      Each Google account issues its own — add them under
+      <code class="k">sync.imap_accounts</code> in <code class="k">config/secrets.json</code>.</p>
+  {% endif %}
+
+  <p class="small muted">Both credentials go in <code class="k">config/secrets.json</code> — copy
+  <code class="k">config/secrets.example.json</code> to that name and fill it in. That file is
+  git-ignored and layered over <code class="k">settings.json</code>, so your main config stays
+  safe to share.</p>
+
+  <h3 style="margin-top:1rem">Calendar — the private iCal URL</h3>
+  <ol class="steps small">
+    <li>Google Calendar → ⚙ <strong>Settings</strong> → under <em>Settings for my calendars</em>, pick your calendar.</li>
+    <li>Scroll to <strong>Integrate calendar</strong> → copy <strong>Secret address in iCal format</strong>.</li>
+    <li>Paste it into <code class="k">sync.calendar_ics_urls</code> (it's a list — add your work calendar too if you have one).</li>
+  </ol>
+  <p class="small muted">Treat that URL like a password: anyone holding it can read the calendar.
+  If it leaks, hit <strong>Reset</strong> on the same screen to invalidate it.</p>
+
+  <h3 style="margin-top:1rem">Email — a Gmail app password</h3>
+  <ol class="steps small">
+    <li>Turn on 2-Step Verification if it isn't already (app passwords don't exist without it).</li>
+    <li>Go to <code class="k">myaccount.google.com/apppasswords</code>, create one named "JobQuest", copy the 16 characters.</li>
+    <li>Put your address in <code class="k">sync.imap_user</code> and that password in <code class="k">sync.imap_app_password</code>.</li>
+  </ol>
+  <p class="small muted">Mail is read with <code class="k">BODY.PEEK</code>, so syncing never marks
+  anything as read, and the connection is read-only — JobQuest cannot send, delete or modify mail.</p>
+
+  <details>
+    <summary>Why not "Sign in with Google"?</summary>
+    <p class="small muted mt">OAuth would need a Google Cloud project and a consent screen, and while
+    that app sits in <em>Testing</em> Google expires its refresh token after exactly 7 days — you'd
+    be re-authorising every week. Escaping that means publishing the app and passing Google's
+    verification review, because <code class="k">gmail.readonly</code> is a restricted scope. The iCal
+    URL and app password have neither problem and are equally read-only.</p>
+  </details>
+
+  <form method="post" action="/sync/run" style="margin-top:.8rem">
+    <button class="primary">Run a sync now</button>
+  </form>
+  <p class="small muted" style="margin-top:.5rem">Runs automatically every
+  {{ interval }} minutes once configured. Detected interviews create a prep story on that week's
+  board so the time gets a target; "thanks for applying" mails become pipeline entries, and
+  rejections close them out.</p>
+</div>
+
+<div class="card">
+  <h2>Privacy</h2>
+  <p class="small muted">Everything lives in <code class="k">data/jobquest.db</code> on this machine.
+  Nothing is uploaded anywhere — there is no cloud account, no telemetry, and the only network
+  traffic is between your own devices on your own Wi-Fi. Window titles can contain document names
+  and email subjects; set <code class="k">tracking.track_window_titles</code> to
+  <code class="k">false</code> in <code class="k">config/settings.json</code> to record only app names.
+  Since the server binds to <code class="k">0.0.0.0</code> so your phone can reach it, anyone else on
+  the same Wi-Fi could open it too — set the host to <code class="k">127.0.0.1</code> on untrusted
+  networks.</p>
+</div>
+
+{% endblock %}

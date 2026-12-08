@@ -1,0 +1,112 @@
+{
+ "upcoming": [],
+ "undated": [
+  {
+   "id": 7,
+   "application_id": 28,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "interview",
+   "scheduled_at": null,
+   "ends_at": null,
+   "location": "sample location",
+   "source": "email",
+   "external_id": "sample external_id",
+   "story_id": null,
+   "status": "scheduled",
+   "created_at": "2026-09-14T17:26:11"
+  }
+ ],
+ "past": [
+  {
+   "id": 4,
+   "application_id": 5,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "assessment",
+   "scheduled_at": "2026-09-12T18:00:00",
+   "ends_at": "2026-09-13T18:00:00",
+   "location": "sample location",
+   "source": "calendar",
+   "external_id": "sample external_id",
+   "story_id": 10,
+   "status": "done",
+   "created_at": "2026-09-11T16:58:01"
+  },
+  {
+   "id": 6,
+   "application_id": 16,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "interview",
+   "scheduled_at": "2026-09-12T16:00:00",
+   "ends_at": null,
+   "location": "sample location",
+   "source": "email",
+   "external_id": "sample external_id",
+   "story_id": 11,
+   "status": "done",
+   "created_at": "2026-09-12T00:14:36"
+  },
+  {
+   "id": 5,
+   "application_id": 11,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "assessment",
+   "scheduled_at": "2026-09-11T20:08:48",
+   "ends_at": null,
+   "location": "sample location",
+   "source": "email",
+   "external_id": "sample external_id",
+   "story_id": null,
+   "status": "done",
+   "created_at": "2026-09-11T20:30:54"
+  },
+  {
+   "id": 3,
+   "application_id": 3,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "interview",
+   "scheduled_at": "2026-09-08T16:30:00",
+   "ends_at": "2026-09-08T17:00:00",
+   "location": "sample location",
+   "source": "calendar",
+   "external_id": "sample external_id",
+   "story_id": null,
+   "status": "done",
+   "created_at": "2026-09-08T01:00:14"
+  },
+  {
+   "id": 1,
+   "application_id": 1,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "screen",
+   "scheduled_at": "2026-09-04T10:00:00",
+   "ends_at": null,
+   "location": "sample location",
+   "source": "email",
+   "external_id": "sample external_id",
+   "story_id": 7,
+   "status": "done",
+   "created_at": "2026-09-05T04:04:43"
+  },
+  {
+   "id": 2,
+   "application_id": 2,
+   "company": "sample company",
+   "role": "sample role",
+   "kind": "interview",
+   "scheduled_at": "2026-09-03T14:00:00",
+   "ends_at": null,
+   "location": "sample location",
+   "source": "email",
+   "external_id": "sample external_id",
+   "story_id": 6,
+   "status": "done",
+   "created_at": "2026-09-05T04:04:43"
+  }
+ ]
+}

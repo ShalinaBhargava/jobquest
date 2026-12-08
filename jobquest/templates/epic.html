@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Epic · JobQuest{% endblock %}
+
+{% macro epic_editor(e, epics=[], epic_statuses=[]) %}
+<details style="margin-top:.6rem">
+  <summary>edit epic</summary>
+  <form method="post" action="/epic/{{ e.id }}/update" style="margin-top:.5rem">
+    <div class="field">
+      <label>Title</label>
+      <input name="title" value="{{ e.title }}" required>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea name="description" placeholder="What outcome does this epic deliver?">{{ e.description or '' }}</textarea>
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:8rem">
+        <label>Target date <span class="muted">— clear to remove</span></label>
+        <input type="date" name="target_date" value="{{ e.target_date or '' }}">
+      </div>
+      <div style="flex:1;min-width:8rem">
+        <label>Status</label>
+        <select name="status">
+          {% for s in epic_statuses %}
+            <option value="{{ s }}" {{ 'selected' if e.status == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="tiny primary" style="margin-top:.5rem">save changes</button>
+  </form>
+
+  <form method="post" action="/epic/{{ e.id }}/delete" style="margin-top:.7rem"
+        onsubmit="return confirm('Delete {{ e.key }}?')">
+    <label>Delete this epic — and its {{ e.stories_total }} stor{{ 'y' if e.stories_total == 1 else 'ies' }}?</label>
+    <div class="row">
+      <select name="stories" style="width:auto;flex:1">
+        <option value="keep">keep the stories, just unlink them</option>
+        <option value="move">move the stories to another epic</option>
+        <option value="delete">delete the stories too</option>
+      </select>
+      <select name="move_to" style="width:auto">
+        <option value="">— move to —</option>
+        {% for other in epics if other.id != e.id %}
+          <option value="{{ other.id }}">{{ other.key }} · {{ other.title }}</option>
+        {% endfor %}
+      </select>
+      <button class="tiny ghost" style="color:var(--bad)">delete epic</button>
+    </div>
+  </form>
+</details>
+{% endmacro %}
+
+{% macro interview_editor(i) %}
+<details style="margin-top:.45rem">
+  <summary>edit details</summary>
+  <form method="post" action="/pipeline/interview/{{ i.id }}/edit" style="margin-top:.5rem">
+    <div class="field">
+      <label>Company</label>
+      <input name="company" value="{{ i.company }}" required>
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <input name="role" value="{{ i.role or '' }}" placeholder="e.g. Senior Python Developer">
+    </div>
+    <div class="row">
+      <div style="flex:1">
+        <label>Round</label>
+        <select name="kind">
+          {% for k in ['screen','technical','onsite','hr','assessment','interview'] %}
+            <option value="{{ k }}" {{ 'selected' if (i.kind or 'interview') == k }}>{{ k }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="flex:1">
+        <label>Status</label>
+        <select name="status">
+          {% for s in ['scheduled','done','cancelled'] %}
+            <option value="{{ s }}" {{ 'selected' if i.status == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-top:.5rem">
+      <label>Date &amp; time <span class="muted">— clear it to move this back to "no time yet"</span></label>
+      <input type="datetime-local" name="when"
+             value="{{ i.scheduled_at[:16] if i.scheduled_at else '' }}">
+    </div>
+    <div class="field">
+      <label>Location or meeting link</label>
+      <input name="location" value="{{ i.location or '' }}" placeholder="https://meet.google.com/…">
+    </div>
+    <button class="tiny primary">save changes</button>
+  </form>
+  <form method="post" action="/pipeline/interview/{{ i.id }}/delete" style="margin-top:.4rem"
+        onsubmit="return confirm('Delete the {{ i.company }} interview and its prep story?')">
+    <button class="tiny ghost" style="color:var(--bad)">delete this interview</button>
+  </form>
+  {% if i.story_id %}
+    <p class="small muted" style="margin-top:.4rem">Changing the date also moves its prep story
+      to the right week and updates the deadline.</p>
+  {% endif %}
+</details>
+{% endmacro %}
+
+{% macro trend(series, key, colour, unit='') %}
+  {% set mx = ([1] + series|map(attribute=key)|list)|max %}
+  <div class="week" style="grid-template-columns: repeat({{ series|length }}, 1fr); height: 96px">
+    {% for w in series %}
+      <div class="col {{ 'today' if w.is_current }}">
+        <div class="stack" title="{{ w.label }}: {{ w[key] }}{{ unit }}">
+          <div style="background: {{ colour }}; height: {{ (w[key] / mx * 100)|round(1) }}%; border-radius: 3px 3px 0 0"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="week" style="grid-template-columns: repeat({{ series|length }}, 1fr)">
+    {% for w in series %}
+      <div class="lbl" style="font-size:.62rem">{{ w.label[:2] if series|length > 10 else w.label }}</div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+
+{% if err %}
+  <div class="alert critical mb"><strong>Couldn't save.</strong> {{ err }}</div>
+{% endif %}
+
+{% if o.epic %}
+<div class="card mb">
+  <div class="spread">
+    <div>
+      <div class="small muted mono">{{ o.epic.key }} · EPIC · {{ o.epic.status }}</div>
+      <h1 style="margin:.2rem 0">{{ o.epic.title }}</h1>
+      {% if o.epic.description %}<div class="small muted">{{ o.epic.description }}</div>{% endif %}
+      <div class="small muted" style="margin-top:.2rem">
+        {{ o.epic.stories_done }}/{{ o.epic.stories_total }} stories
+        {% if o.epic.days_left is not none %}
+          · <strong style="color: {{ 'var(--bad)' if o.epic.days_left < 14 else 'var(--text)' }}">
+            {{ o.epic.days_left }} days left</strong> (target {{ o.epic.target_date }})
+        {% endif %}
+      </div>
+    </div>
+    {{ m.ring(o.epic.pct, 'epic progress', 84) }}
+  </div>
+  {{ epic_editor(o.epic, epics, epic_statuses) }}
+</div>
+{% endif %}
+
+<!-- ---------- every epic ---------- -->
+<div class="card mb">
+  <div class="spread mb">
+    <h2 style="margin:0">All epics</h2>
+    <span class="pill">{{ epics|length }}</span>
+  </div>
+
+  {% for e in epics %}
+    <div class="story {{ 'risk' if e.days_left is not none and e.days_left < 14 and e.status == 'active' }}">
+      <div class="spread">
+        <div>
+          <span class="small mono muted">{{ e.key }}</span>
+          <strong style="margin-left:.4rem">{{ e.title }}</strong>
+          {% if o.epic and e.id == o.epic.id %}
+            <span class="chip" style="background:#4f8ff722;color:var(--accent)">in focus</span>
+          {% endif %}
+        </div>
+        <span class="pill">{{ e.status }}</span>
+      </div>
+      {% if e.description %}<div class="small muted" style="margin-top:.25rem">{{ e.description }}</div>{% endif %}
+
+      <div class="spread small mono" style="margin-top:.5rem">
+        <span>{{ e.stories_done }}/{{ e.stories_total }} stories</span>
+        <span class="muted">
+          {{ e.pct|round(0)|int }}%{% if e.target_date %} · {{ e.target_date }}{% endif %}</span>
+      </div>
+      <div class="bar {{ 'good' if e.pct >= 100 else ('warn' if e.pct >= 50 else 'bad') }}">
+        <i style="width: {{ [e.pct, 100]|min }}%"></i>
+      </div>
+
+      <div class="row" style="margin-top:.5rem">
+        {% if not (o.epic and e.id == o.epic.id) %}
+          <form method="post" action="/epic/{{ e.id }}/focus" class="inline">
+            <button class="tiny">focus this epic</button>
+          </form>
+        {% endif %}
+        <a class="pill" href="/epic?epic={{ e.id }}&weeks={{ weeks }}">view</a>
+      </div>
+
+      {{ epic_editor(e, epics, epic_statuses) }}
+    </div>
+  {% else %}
+    <p class="muted small">No epics yet. An epic is the outcome everything rolls up to —
+      "land a new job", "switch to backend", "get promoted". Create one below.</p>
+  {% endfor %}
+
+  <details style="margin-top:.6rem" {{ 'open' if not epics }}>
+    <summary><strong>+ New epic</strong></summary>
+    <form method="post" action="/epic/new" class="mt">
+      <div class="field">
+        <label>Title</label>
+        <input name="title" placeholder="e.g. Land a senior backend role" required>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea name="description" placeholder="What outcome does this epic deliver?"></textarea>
+      </div>
+      <div class="row">
+        <div style="flex:1;min-width:8rem">
+          <label>Target date</label>
+          <input type="date" name="target_date">
+        </div>
+        <div style="flex:1;min-width:8rem">
+          <label>Status</label>
+          <select name="status">
+            {% for s in epic_statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <label class="row small" style="margin-top:.5rem">
+        <input type="checkbox" name="focus" value="1" style="width:auto">
+        <span>make this the epic the dashboard leads with</span>
+      </label>
+      <button class="primary" style="margin-top:.5rem">Create epic</button>
+    </form>
+  </details>
+</div>
+
+<!-- ---------- totals ---------- -->
+<div class="grid g4 mb">
+  <div class="card stat">
+    <div class="l">Hours invested</div>
+    <div class="n">{{ o.totals.hours }}<span class="small muted">h</span></div>
+    <div class="sub">{{ o.avg_hours_per_week }}h / active week</div>
+  </div>
+  <div class="card stat">
+    <div class="l">Applications</div>
+    <div class="n">{{ o.totals.applications }}</div>
+    <div class="sub">{{ o.funnel.response_rate }}% got a reply</div>
+  </div>
+  <div class="card stat">
+    <div class="l">Interviews</div>
+    <div class="n">{{ o.totals.interviews }}</div>
+    <div class="sub">
+      {% if o.hours_per_interview %}{{ o.hours_per_interview }}h invested each{% else %}none yet{% endif %}
+    </div>
+  </div>
+  <div class="card stat">
+    <div class="l">Stories done</div>
+    <div class="n">{{ o.totals.stories_done }}</div>
+    <div class="sub">across {{ o.series|length }} weeks</div>
+  </div>
+</div>
+
+<!-- ---------- trend over time ---------- -->
+<div class="card mb">
+  <div class="spread mb">
+    <h2 style="margin:0">Trend over time</h2>
+    <div class="row">
+      {% for w in [8, 13, 26, 52] %}
+        <a class="pill" href="/epic?weeks={{ w }}" style="{{ 'color:var(--text)' if weeks == w }}">{{ w }}w</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div>
+      <h3 class="small muted">Productive hours per week</h3>
+      {{ trend(o.series, 'hours', 'var(--good)', 'h') }}
+    </div>
+    <div>
+      <h3 class="small muted">Stories completed per week</h3>
+      {{ trend(o.series, 'stories_done', 'var(--accent)') }}
+    </div>
+    <div>
+      <h3 class="small muted">Applications sent per week</h3>
+      {{ trend(o.series, 'applications', '#8b7cf6') }}
+    </div>
+    <div>
+      <h3 class="small muted">Interviews per week</h3>
+      {{ trend(o.series, 'interviews', 'var(--warn)') }}
+    </div>
+  </div>
+
+  <details style="margin-top:1rem">
+    <summary>week-by-week numbers</summary>
+    <div class="scroll" style="margin-top:.5rem">
+      <table>
+        <thead><tr><th>Week of</th><th style="text-align:right">Hours</th>
+          <th style="text-align:right">Stories</th><th style="text-align:right">Applications</th>
+          <th style="text-align:right">Interviews</th></tr></thead>
+        <tbody>
+          {% for w in o.series|reverse %}
+            <tr {{ 'style=color:var(--accent)'|safe if w.is_current }}>
+              <td class="mono small">{{ w.week_start }}</td>
+              <td class="mono small" style="text-align:right">{{ w.hours }}</td>
+              <td class="mono small" style="text-align:right">{{ w.stories_done }}</td>
+              <td class="mono small" style="text-align:right">{{ w.applications }}</td>
+              <td class="mono small" style="text-align:right">{{ w.interviews }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<!-- ---------- interviews ---------- -->
+<div class="grid g2 mb">
+  <div class="card">
+    <div class="spread mb">
+      <h2 style="margin:0">Upcoming interviews</h2>
+      <form method="post" action="/sync/run" class="inline">
+        <button class="tiny">sync now</button>
+      </form>
+    </div>
+
+    {% for i in upcoming %}
+      <div class="story {{ 'risk' if i.days_away is not none and i.days_away <= 2 }}">
+        <div class="spread">
+          <strong>{{ i.company }}</strong>
+          <span class="chip" style="background:#f5a52422;color:var(--warn)">
+            {{ 'today' if i.days_away == 0 else ('tomorrow' if i.days_away == 1 else (i.days_away|string) ~ 'd') }}</span>
+        </div>
+        <div class="small muted">
+          {{ i.when_label }}{% if i.role %} · {{ i.role }}{% endif %} · {{ i.kind }}
+        </div>
+        {% if i.location %}
+          <div class="small" style="margin-top:.2rem">
+            {% if i.location.startswith('http') %}<a href="{{ i.location }}" target="_blank">join link</a>
+            {% else %}{{ i.location }}{% endif %}
+          </div>
+        {% endif %}
+        <div class="meta">
+          <span class="pill">{{ i.source }}</span>
+          {% if i.story_id %}<span class="pill">prep story on board</span>{% endif %}
+        </div>
+        {{ interview_editor(i) }}
+      </div>
+    {% else %}
+      {% if not undated %}
+        <p class="muted small">Nothing scheduled. Synced interviews appear here automatically;
+          you can also add one below.</p>
+      {% endif %}
+    {% endfor %}
+
+    {% if undated %}
+      <h3 style="margin-top:.8rem">Detected, but no time yet</h3>
+      <p class="small muted">Found in your inbox. An email rarely states the actual slot —
+        set it here and a prep story goes on that week's board.</p>
+      {% for i in undated %}
+        <div class="story">
+          <div class="spread">
+            <strong>{{ i.company }}</strong>
+            <span class="pill">via {{ i.source }}</span>
+          </div>
+          {% if i.role %}<div class="small muted">{{ i.role }}</div>{% endif %}
+          <form method="post" action="/pipeline/interview/{{ i.id }}/schedule"
+                class="row" style="margin-top:.45rem">
+            <input type="datetime-local" name="when" required style="width:auto;flex:1">
+            <button class="tiny primary">set time</button>
+          </form>
+          {{ interview_editor(i) }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <details style="margin-top:.5rem">
+      <summary>+ add an interview manually</summary>
+      <form method="post" action="/pipeline/interview" class="mt">
+        <div class="row">
+          <input name="company" placeholder="Company" required style="flex:1;width:auto">
+          <input name="role" placeholder="Role" style="flex:1;width:auto">
+        </div>
+        <div class="row" style="margin-top:.4rem">
+          <select name="kind" style="width:auto">
+            {% for k in ['screen','technical','onsite','hr','assessment','interview'] %}
+              <option value="{{ k }}">{{ k }}</option>
+            {% endfor %}
+          </select>
+          <input type="datetime-local" name="when" style="width:auto">
+          <button class="tiny primary">add</button>
+        </div>
+      </form>
+    </details>
+
+    {% if past %}
+      <details style="margin-top:.5rem">
+        <summary>past interviews ({{ past|length }})</summary>
+        <table style="margin-top:.4rem">
+          <tbody>
+            {% for i in past %}
+              <tr><td class="small">{{ i.company }}</td>
+                <td class="small muted">{{ i.kind }}</td>
+                <td class="mono small muted" style="text-align:right">
+                  {{ i.scheduled_at[:16].replace('T',' ') if i.scheduled_at else '—' }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    {% endif %}
+  </div>
+
+  <!-- ---------- funnel ---------- -->
+  <div class="card">
+    <h2>Funnel</h2>
+    {% set f = o.funnel %}
+    {% set mx = [f.total, 1]|max %}
+    {% for stage in ['applied','screening','interview','offer'] %}
+      <div class="catbar">
+        <div class="track">
+          <div class="fill" style="width: {{ (f.reached[stage] / mx * 100)|round(1) }}%;
+               background: {{ {'applied':'#4f8ff7','screening':'#22b8cf','interview':'#f5a524','offer':'#3fbf7f'}[stage] }};"></div>
+          <span class="name">{{ stage }}</span>
+        </div>
+        <span class="small mono muted">{{ f.reached[stage] }}</span>
+      </div>
+    {% endfor %}
+    <div class="small muted" style="margin-top:.6rem">
+      {{ f.rejected }} rejected · {{ f.ghosted }} ghosted ·
+      {{ f.interviews_scheduled }} interview{{ '' if f.interviews_scheduled == 1 else 's' }} scheduled
+    </div>
+
+    <h3 style="margin-top:1rem">Sync</h3>
+    <table>
+      <tbody>
+        <tr><td class="muted">Calendar</td><td style="text-align:right">
+          <span style="color: {{ 'var(--good)' if sync_status.calendar_configured else 'var(--muted)' }}">
+            {{ 'connected' if sync_status.calendar_configured else 'not configured' }}</span></td></tr>
+        <tr><td class="muted">Email</td><td style="text-align:right">
+          <span style="color: {{ 'var(--good)' if sync_status.email_configured else 'var(--muted)' }}">
+            {{ 'connected' if sync_status.email_configured else 'not configured' }}</span></td></tr>
+        <tr><td class="muted">Last run</td><td class="mono small" style="text-align:right">
+          {{ sync_status.last_run[:16].replace('T',' ') if sync_status.last_run else '—' }}</td></tr>
+        <tr><td class="muted">Messages seen</td><td class="mono small" style="text-align:right">
+          {{ sync_status.seen_messages }}</td></tr>
+      </tbody>
+    </table>
+    {% if not sync_status.calendar_configured and not sync_status.email_configured %}
+      <p class="small muted" style="margin-top:.5rem"><a href="/setup">Connect your calendar and inbox →</a></p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ---------- applications ---------- -->
+<div class="card">
+  <div class="spread mb">
+    <h2 style="margin:0">Applications</h2>
+    <span class="pill">{{ apps|length }}</span>
+  </div>
+
+  <details class="mb">
+    <summary>+ log an application</summary>
+    <form method="post" action="/pipeline/application" class="mt">
+      <div class="row">
+        <input name="company" placeholder="Company" required style="flex:1;width:auto">
+        <input name="role" placeholder="Role" style="flex:1;width:auto">
+        <select name="status" style="width:auto">
+          {% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="row" style="margin-top:.4rem">
+        <select name="source" style="width:auto">
+          {% for src in sources %}<option value="{{ src }}">{{ src }}</option>{% endfor %}
+        </select>
+        <input name="url" placeholder="Job posting URL (optional)" style="flex:1;width:auto">
+        <button class="tiny primary">add</button>
+      </div>
+    </form>
+  </details>
+
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Company</th><th>Role</th><th>Status</th>
+        <th style="text-align:right">Quiet for</th><th></th></tr></thead>
+      <tbody>
+        {% for a in apps %}
+          <tr>
+            <td>{{ a.company }}{% if a.stale %}
+              <span class="chip" style="background:#f5a52422;color:var(--warn)">gone quiet</span>{% endif %}</td>
+            <td class="small muted">{{ a.role or '—' }}</td>
+            <td>
+              <form method="post" action="/pipeline/application/{{ a.id }}/status" class="inline">
+                <select name="status" onchange="this.form.submit()" style="width:auto;font-size:.78rem;padding:.15rem .35rem">
+                  {% for s in statuses %}
+                    <option value="{{ s }}" {{ 'selected' if a.status == s }}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+            <td class="mono small muted" style="text-align:right">
+              {{ (a.days_quiet|string ~ 'd') if a.days_quiet is not none else '—' }}</td>
+            <td style="text-align:right">
+              <form method="post" action="/pipeline/application/{{ a.id }}/delete" class="inline"
+                    onsubmit="return confirm('Remove {{ a.company }}?')">
+                <button class="tiny ghost" style="color:var(--bad)">×</button>
+              </form>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="5" style="padding-top:0">
+              <details>
+                <summary>edit {{ a.company }}</summary>
+                <form method="post" action="/pipeline/application/{{ a.id }}/edit" style="margin-top:.5rem">
+                  <div class="row">
+                    <div style="flex:1;min-width:9rem">
+                      <label>Company</label>
+                      <input name="company" value="{{ a.company }}" required>
+                    </div>
+                    <div style="flex:1;min-width:9rem">
+                      <label>Role</label>
+                      <input name="role" value="{{ a.role or '' }}" placeholder="e.g. Backend Engineer">
+                    </div>
+                  </div>
+                  <div class="row" style="margin-top:.4rem">
+                    <div style="flex:1;min-width:8rem">
+                      <label>Status</label>
+                      <select name="status">
+                        {% for s in statuses %}
+                          <option value="{{ s }}" {{ 'selected' if a.status == s }}>{{ s }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div style="flex:1;min-width:8rem">
+                      <label>Source</label>
+                      <select name="source">
+                        {% for src in sources %}
+                          <option value="{{ src }}" {{ 'selected' if a.source == src }}>{{ src }}</option>
+                        {% endfor %}
+                        {% if a.source and a.source not in sources %}
+                          <option value="{{ a.source }}" selected>{{ a.source }}</option>
+                        {% endif %}
+                      </select>
+                    </div>
+                    <div style="flex:1;min-width:8rem">
+                      <label>Applied on</label>
+                      <input type="date" name="applied_at" value="{{ a.applied_at[:10] if a.applied_at else '' }}">
+                    </div>
+                  </div>
+                  <div class="field" style="margin-top:.4rem">
+                    <label>Job posting URL</label>
+                    <input name="url" value="{{ a.url or '' }}" placeholder="https://…">
+                  </div>
+                  <div class="field">
+                    <label>Notes</label>
+                    <textarea name="notes">{{ a.notes or '' }}</textarea>
+                  </div>
+                  <button class="tiny primary">save changes</button>
+                </form>
+              </details>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="muted small">
+            No applications yet. They appear automatically once email sync is connected
+            (from "thanks for applying" confirmations), or add one above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

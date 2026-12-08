@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobQuest - run your job hunt like a sprint</title>
+<meta name="description" content="A private, local-first job-hunt tracker: weekly goals, automatic time tracking, an interview prep tutor, a job radar and a phone app with a distraction-blocking focus mode. Your data never leaves your machine.">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#141821; --panel2:#1a1f2b; --line:#262c3a;
+    --text:#e8ebf2; --muted:#98a1b3; --accent:#f5a524; --accent2:#7c8cf8; --green:#3fbf7f;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(11,13,18,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:800;letter-spacing:-.02em;font-size:18px}
+  .logo span{color:var(--accent)}
+  nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+  nav a{text-decoration:none}
+  nav a:hover{color:var(--text)}
+  .btn{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--accent);color:#1a1200;font-weight:700;text-decoration:none;border:0}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn:hover{filter:brightness(1.08)}
+  .hero{padding:84px 0 40px;text-align:center}
+  .pill{display:inline-block;font-size:13px;color:var(--green);border:1px solid #1f4b36;background:#0f2a1e;padding:4px 14px;border-radius:999px;margin-bottom:22px}
+  h1{font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.035em;margin:0 0 20px}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:680px;margin:0 auto 30px;color:var(--muted);font-size:19px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .shot img{display:block;width:100%;height:auto}
+  .browser{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 40px 100px rgba(0,0,0,.6)}
+  .browser .bar{height:34px;background:#10131a;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 14px}
+  .browser .bar i{width:11px;height:11px;border-radius:50%;background:#2c3342;display:block}
+  .browser .bar span{margin-left:12px;font:12px ui-monospace,Consolas,monospace;color:var(--muted)}
+  .browser img{display:block;width:100%;height:auto}
+  .heroshot{margin:56px auto 0;max-width:980px}
+  section{padding:84px 0}
+  section.alt{background:linear-gradient(180deg,#0d1017,#0b0d12)}
+  h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;line-height:1.15;margin:0 0 14px}
+  .sub{color:var(--muted);max-width:640px;margin:0 0 44px;font-size:18px}
+  .center{text-align:center}.center .sub{margin-left:auto;margin-right:auto}
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:860px){.g3,.g2{grid-template-columns:1fr}nav ul{display:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .ico{font-size:26px;margin-bottom:12px;display:block}
+  .privacy{border:1px solid #1f4b36;background:linear-gradient(180deg,#0f2a1e,#0c1a14);border-radius:22px;padding:44px}
+  .privacy h2{color:#d9ffe9}
+  .privacy ul{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 30px}
+  @media(max-width:760px){.privacy ul{grid-template-columns:1fr}.privacy{padding:28px}}
+  .privacy li{padding-left:28px;position:relative;color:#b9e6cd;font-size:15px}
+  .privacy li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:800}
+  .fine{color:#7fb59a;font-size:13px;margin-top:22px}
+  .split{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+  .split.rev{grid-template-columns:1.15fr 1fr}
+  @media(max-width:860px){.split,.split.rev{grid-template-columns:1fr}.split.rev .copy{order:-1}}
+  .copy h3{font-size:28px;letter-spacing:-.02em;margin:0 0 12px}
+  .copy p{color:var(--muted)}
+  .copy ul{color:var(--muted);padding-left:20px}
+  .copy li{margin:6px 0}
+  .phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+  .phone{width:250px;border-radius:34px;border:8px solid #1c212d;background:#000;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .phone img{display:block;width:100%;height:auto}
+  .phone figcaption{display:none}
+  .cap{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+  .steps{counter-reset:s}
+  .step{position:relative;padding-left:58px;margin-bottom:26px}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--accent)}
+  .step h4{margin:0 0 4px;font-size:17px}.step p{margin:0;color:var(--muted);font-size:15px}
+  pre{background:#0a0c11;border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto;font:14px/1.6 ui-monospace,Consolas,monospace;color:#cfd6e6}
+  pre b{color:var(--accent);font-weight:600}
+  .art{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  .art img{display:block;width:100%;height:auto}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  td:first-child{font-weight:600;white-space:nowrap}
+  .tag{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .tag.on{color:var(--green);border-color:#1f4b36}
+  footer{padding:50px 0 70px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo">Job<span>Quest</span></div>
+  <ul><li><a href="#privacy">Privacy</a></li><li><a href="#laptop">Laptop</a></li><li><a href="#phone">Phone</a></li><li><a href="#focus">Focus</a></li><li><a href="#demo">Try the demo</a></li></ul>
+  <a class="btn" href="#demo" style="padding:8px 18px;font-size:14px">Try the demo</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill">● Runs entirely on your own laptop</span>
+  <h1>Run your job hunt<br>like a <em>sprint</em>.</h1>
+  <p class="lead">JobQuest turns "get a new job" into weekly goals with real hours behind them. It watches where your time actually goes, keeps your pipeline and interviews in one place, coaches you through prep, and keeps you focused from your phone with a distraction-blocking timer.</p>
+  <div class="cta"><a class="btn" href="#demo">Try the demo in 2 minutes</a><a class="btn ghost" href="#privacy">How private is it?</a></div>
+  <div class="heroshot browser">
+    <div class="bar"><i></i><i></i><i></i><span>127.0.0.1:8765 &nbsp;·&nbsp; your laptop, nobody else's</span></div>
+    <img src="screenshots/laptop-today.png" alt="JobQuest Today dashboard showing weekly hours, pace, upcoming interviews and alerts">
+  </div>
+  <p class="cap">Screenshots use fictional demo data: a made-up job seeker and made-up companies.</p>
+</div></header>
+
+<section id="privacy"><div class="wrap">
+  <div class="privacy">
+    <h2>Your job hunt is nobody's business but yours.</h2>
+    <p style="color:#b9e6cd;max-width:700px;font-size:18px;margin:0">Most trackers keep your applications, your salary talks and your browsing on someone else's server. JobQuest keeps all of it in a single file on your own machine.</p>
+    <ul>
+      <li>No account, no sign-up, no subscription</li>
+      <li>Everything lives in one SQLite file you can copy, back up or delete</li>
+      <li>No analytics, no telemetry, no ads</li>
+      <li>Window titles can be switched off with one setting</li>
+      <li>Credentials sit in a git-ignored file, never in the main config</li>
+      <li>Phone sync talks only to your laptop, over your Wi-Fi or your own private Tailscale network</li>
+    </ul>
+    <p class="fine">Honest fine print: the optional daily AI report runs through the Claude Code CLI already on your machine, so its text goes to Anthropic. Switch it off with <code>llm.enabled = false</code> and reports fall back to built-in rules. The job radar only downloads public job boards and sends nothing about you.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <div class="center"><h2>Everything a job hunt needs, in one board.</h2><p class="sub">Not another list of links. A system that knows how many hours you put in and what that means for the goal.</p></div>
+  <div class="grid g3">
+    <div class="card"><span class="ico">🎯</span><h3>Weekly sprints</h3><p>One epic - the job. Each week has stories with hour targets and deadlines. See pace against where you should be on a Wednesday, not just a percentage.</p></div>
+    <div class="card"><span class="ico">⏱️</span><h3>Time tracks itself</h3><p>Active app, idle time, browser tabs and phone usage are classified automatically. Reading a document with no typing still counts as work.</p></div>
+    <div class="card"><span class="ico">📬</span><h3>Pipeline and interviews</h3><p>Applications from applied to offer, plus interviews pulled from your calendar and inbox. A funnel shows what actually gets replies.</p></div>
+    <div class="card"><span class="ico">🧠</span><h3>Interview prep tutor</h3><p>Study guides become flash cards with known / review marks, a quiz mode, and a countdown to each interview.</p></div>
+    <div class="card"><span class="ico">📡</span><h3>Job radar</h3><p>Polls public job boards hourly and alerts you to the few openings worth a look, not every opening. Then a deep fit check, run entirely on your own machine, reads the whole posting and judges it against your profile.</p></div>
+    <div class="card"><span class="ico">🤖</span><h3>A daily agent</h3><p>A standup at 9, a review at 21:30, a weekly retro on Sunday. It picks up the most urgent story for you and tells you what slipped.</p></div>
+  </div>
+</div></section>
+
+<section id="laptop"><div class="wrap">
+  <div class="split">
+    <div class="copy"><h3>The board that tells you the truth.</h3><p>Stories move across To do, In progress, Blocked and Done, each with its own hour bar. Due dates turn amber, then red, before you miss them.</p><ul><li>Hours counted from real activity or manual logs</li><li>Carry unfinished stories into next week in one click</li><li>Subtasks, priorities and a full worklog per story</li></ul></div>
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span>/board</span></div><img src="screenshots/laptop-board.png" alt="Sprint board with stories and hour progress bars" loading="lazy"></div>
+  </div>
+  <div style="height:70px"></div>
+  <div class="split rev">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span>/epic</span></div><img src="screenshots/laptop-epic.png" alt="Epic view with applications, interviews and weekly trends" loading="lazy"></div>
+    <div class="copy"><h3>See the whole campaign, not just this week.</h3><p>Weekly trends for hours, stories completed and applications sent. Reply rate, hours invested per interview, and how many days are left to your target.</p></div>
+  </div>
+  <div style="height:70px"></div>
+  <div class="grid g2">
+    <div><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/radar</span></div><img src="screenshots/laptop-radar.png" alt="Job radar listing scored openings" loading="lazy"></div><p class="cap">Job radar: every opening scored, with the reason.</p></div>
+    <div><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/prep</span></div><img src="screenshots/laptop-prep.png" alt="Prep tab with flash cards for an upcoming interview" loading="lazy"></div><p class="cap">Prep: flash cards tied to the interview date.</p></div>
+    <div><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/activity</span></div><img src="screenshots/laptop-activity.png" alt="Activity page with sites, apps and category totals" loading="lazy"></div><p class="cap">Activity: where the hours really went.</p></div>
+    <div><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/reports</span></div><img src="screenshots/laptop-agent.png" alt="Agent reports page with standup, evening and weekly reports" loading="lazy"></div><p class="cap">Agent: standup, evening review and weekly retro.</p></div>
+  </div>
+</div></section>
+
+<section id="phone" class="alt"><div class="wrap">
+  <div class="center"><h2>Your phone, same data, still private.</h2><p class="sub">Open JobQuest on your phone and add it to your home screen. It reads from your laptop, caches the last numbers, and queues anything you do while the laptop is asleep.</p></div>
+  <div class="phones">
+    <div><div class="phone"><img src="screenshots/phone-today.png" alt="Today on a phone" loading="lazy"></div><p class="cap">Today</p></div>
+    <div><div class="phone"><img src="screenshots/phone-board.png" alt="Board on a phone" loading="lazy"></div><p class="cap">Board</p></div>
+    <div><div class="phone"><img src="screenshots/phone-prep.png" alt="Prep flash cards on a phone" loading="lazy"></div><p class="cap">Prep on the bus</p></div>
+    <div><div class="phone"><img src="screenshots/phone-radar.png" alt="Job radar on a phone" loading="lazy"></div><p class="cap">Radar alerts</p></div>
+  </div>
+  <p class="cap" style="margin-top:26px">Phone views shown are the installable web app, rendered at a real 390 px phone width with fictional demo data.</p>
+</div></section>
+
+<section id="focus"><div class="wrap">
+  <div class="center"><h2>The same dashboard in your pocket, plus Focus mode.</h2><p class="sub">The native Android app mirrors every page of the laptop dashboard, and adds one thing a laptop can't do: stop you reaching for your phone.</p></div>
+  <div class="grid g3">
+    <div class="card"><span class="ico">📱</span><h3>Every desktop page, natively</h3><p>Today, Board, Epic, Prep, Pipeline, Radar, Activity, Agent and Devices, cached so the last numbers still show when the laptop is asleep.</p></div>
+    <div class="card"><span class="ico">⏳</span><h3>Focus sessions</h3><p>Pick 15 minutes to 6 hours, optionally with Pomodoro-style breaks, and link the session to a story on your board.</p></div>
+    <div class="card"><span class="ico">🚫</span><h3>An app blocker with an allow-list</h3><p>Only your job apps stay open. Everything else is covered until the timer ends, and a quick glance at a blocked app costs only the seconds you spent on it.</p></div>
+  </div>
+  <p class="cap" style="margin-top:26px">Focus sessions upload to your laptop when it is back in range, and show up on the Mobile page. The app is built natively in Kotlin and Jetpack Compose.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <div class="center"><h2>What leaves your machine?</h2><p class="sub">A plain answer, feature by feature.</p></div>
+  <div class="card" style="padding:8px 8px">
+  <table>
+    <tr><th>Feature</th><th>Network use</th><th>Default</th></tr>
+    <tr><td>Dashboard, board, tracking, prep</td><td>None. Local SQLite only.</td><td><span class="tag on">local</span></td></tr>
+    <tr><td>Phone app</td><td>Talks to your laptop only (LAN or your own Tailscale network).</td><td><span class="tag on">private</span></td></tr>
+    <tr><td>Job radar</td><td>Downloads public job boards. Sends nothing about you.</td><td><span class="tag">optional</span></td></tr>
+    <tr><td>Calendar and mail sync</td><td>Reads your calendar link and inbox read-only to find interviews. Mail is never marked as read.</td><td><span class="tag">optional</span></td></tr>
+    <tr><td>Deep fit check</td><td>Runs on a model on your own laptop (Gemma, via Ollama). Fetches the posting page like a browser would; nothing about you is sent anywhere. A built-in guard strips hidden text and injection attempts first.</td><td><span class="tag on">local</span></td></tr>
+    <tr><td>AI daily reports</td><td>Uses your local Claude Code CLI, so report text goes to Anthropic. Falls back to rules when off.</td><td><span class="tag">optional</span></td></tr>
+  </table></div>
+</div></section>
+
+<section id="demo"><div class="wrap">
+  <div class="split">
+    <div class="copy">
+      <h3>Try it with fake data. Nothing to set up.</h3>
+      <p>The demo builds a fictional job seeker with six weeks of history and runs on its own database, so your real data is never touched. It also turns off the radar, mail sync and the AI, so it makes no network calls at all.</p>
+      <p><a class="btn" href="https://github.com/ShalinaBhargava/jobquest#try-the-demo">Read the demo guide</a></p>
+    </div>
+    <div>
+<pre><b># 1. install once</b>
+powershell -ExecutionPolicy Bypass -File install.ps1
+
+<b># 2. build the fictional data and start the demo</b>
+powershell -ExecutionPolicy Bypass -File tools\run_demo.ps1
+
+<b># 3. open it</b>
+http://127.0.0.1:8790</pre>
+      <p class="cap" style="text-align:left">Ready to use it for real? Run <code>start.bat</code> instead, on <code>127.0.0.1:8765</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="logo" style="margin-bottom:8px">Job<span>Quest</span></div>
+  Free. Local. Yours. &nbsp;·&nbsp; Built Sep - Dec 2026 &nbsp;·&nbsp; All people, companies and numbers on this page are fictional demo data.<br>The posting guard and fit check are written for JobQuest.
+</div></footer>
+</body>
+</html>
